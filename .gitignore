@@ -1,0 +1,18 @@
+# OS files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Editors
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Networking lab state
+.ip_forward.orig
+.cni-state/
+
+# Internal notes
+notes/
