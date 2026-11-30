@@ -23,15 +23,15 @@ Connect two network namespaces through a Linux bridge and give them internet acc
 
 Do them in order; each one builds on the one before.
 
-| # | Lab | What you do | Status |
-|---|-----|-------------|--------|
-| 1 | [`linux-network-inspection`](linux-network-inspection/) | Read-only tour of `ip link`, `ip addr`, `ip route` and `ip neigh` | Scaffolded and run |
-| 2 | [`network-namespaces`](network-namespaces/) | Create two namespaces and see that each is an empty, isolated network stack | Scaffolded, not run |
-| 3 | [`veth-pairs`](veth-pairs/) | Connect two namespaces with a veth pair and follow one ping, ARP included | Scaffolded, not run |
-| 4 | [`linux-bridge`](linux-bridge/) | Connect the namespaces through a bridge instead of a direct link and read its MAC table | Scaffolded, not run |
-| 5 | [`ip-forwarding-routing`](ip-forwarding-routing/) | Route between two subnets with a router namespace and `ip_forward` | Scaffolded, not run |
-| 6 | [`iptables-nat-masquerade`](iptables-nat-masquerade/) | Give the namespaces internet access with a default route, forwarding, NAT and DNS | Scaffolded, not run |
-| 7 | [`bridge-cni-in-bash`](bridge-cni-in-bash/) | Milestone: a `cni.sh` with `add` and `del` that does a CNI plugin's job | Scaffolded, not run |
+| # | Lab | What you do |
+|---|-----|-------------|
+| 1 | [`linux-network-inspection`](linux-network-inspection/) | Read-only tour of `ip link`, `ip addr`, `ip route` and `ip neigh` |
+| 2 | [`network-namespaces`](network-namespaces/) | Create two namespaces and see that each is an empty, isolated network stack |
+| 3 | [`veth-pairs`](veth-pairs/) | Connect two namespaces with a veth pair and follow one ping, ARP included |
+| 4 | [`linux-bridge`](linux-bridge/) | Connect the namespaces through a bridge instead of a direct link and read its MAC table |
+| 5 | [`ip-forwarding-routing`](ip-forwarding-routing/) | Route between two subnets with a router namespace and `ip_forward` |
+| 6 | [`iptables-nat-masquerade`](iptables-nat-masquerade/) | Give the namespaces internet access with a default route, forwarding, NAT and DNS |
+| 7 | [`bridge-cni-in-bash`](bridge-cni-in-bash/) | Milestone: a `cni.sh` with `add` and `del` that does a CNI plugin's job |
 
 ## Concepts
 
