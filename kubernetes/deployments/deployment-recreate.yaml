@@ -1,0 +1,24 @@
+# The same app with the Recreate strategy: on an update every old pod is stopped before any
+# new pod starts. There is a gap with no pods, but two versions never run at the same time.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lab-recreate
+  namespace: lab-deployments
+spec:
+  replicas: 3
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: lab-recreate
+  template:
+    metadata:
+      labels:
+        app: lab-recreate
+    spec:
+      containers:
+        - name: web
+          image: nginx:1.27
+          ports:
+            - containerPort: 80
