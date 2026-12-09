@@ -1,0 +1,12 @@
+# A client pod inside the cluster, used to resolve Service names and send requests to them.
+# busybox has nslookup and wget, which is all this lab needs.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: lab-client
+  namespace: lab-services
+spec:
+  containers:
+    - name: client
+      image: busybox:1.37
+      command: ["sleep", "3600"]

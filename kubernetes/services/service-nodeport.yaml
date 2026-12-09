@@ -1,0 +1,16 @@
+# A NodePort Service: everything a ClusterIP Service does, plus port 30080 opened on every
+# node, so clients outside the cluster can reach the pods through any node's IP.
+apiVersion: v1
+kind: Service
+metadata:
+  name: lab-web-nodeport
+  namespace: lab-services
+spec:
+  type: NodePort
+  selector:
+    app: lab-web
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      nodePort: 30080

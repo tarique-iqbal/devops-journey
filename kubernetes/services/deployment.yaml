@@ -1,0 +1,25 @@
+# The backend: three pods of agnhost, the Kubernetes test image. 'netexec' serves HTTP on port
+# 8080, and its /hostname path returns the pod's name, so every answer shows which pod served it.
+# The container port is named 'http' so Services can target it by name.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lab-web
+  namespace: lab-services
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: lab-web
+  template:
+    metadata:
+      labels:
+        app: lab-web
+    spec:
+      containers:
+        - name: web
+          image: registry.k8s.io/e2e-test-images/agnhost:2.60
+          args: ["netexec", "--http-port=8080"]
+          ports:
+            - name: http
+              containerPort: 8080

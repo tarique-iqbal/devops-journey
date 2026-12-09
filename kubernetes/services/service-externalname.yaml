@@ -1,0 +1,10 @@
+# An ExternalName Service: no selector, no IP and no proxying. Cluster DNS answers the name
+# lab-docs with a CNAME to kubernetes.io, so pods can use a local name for an outside host.
+apiVersion: v1
+kind: Service
+metadata:
+  name: lab-docs
+  namespace: lab-services
+spec:
+  type: ExternalName
+  externalName: kubernetes.io

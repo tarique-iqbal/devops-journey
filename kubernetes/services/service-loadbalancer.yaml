@@ -1,0 +1,16 @@
+# A LoadBalancer Service: everything a NodePort Service does, plus an external IP from a load
+# balancer outside the cluster. On a cloud that is the cloud's load balancer; on kind it is
+# cloud-provider-kind, which Step 8 starts.
+apiVersion: v1
+kind: Service
+metadata:
+  name: lab-web-lb
+  namespace: lab-services
+spec:
+  type: LoadBalancer
+  selector:
+    app: lab-web
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
