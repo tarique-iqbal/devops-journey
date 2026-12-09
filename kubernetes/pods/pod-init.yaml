@@ -1,0 +1,26 @@
+# An init container runs to completion before the main container starts. Here it prepares the
+# page that nginx then serves; the pod shows Init:0/1 until it finishes.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: lab-init
+  namespace: lab-pods
+spec:
+  volumes:
+    - name: html
+      emptyDir: {}
+  initContainers:
+    - name: prepare
+      image: busybox:1.37
+      command: ["sh", "-c", "echo 'preparing content'; sleep 5; echo 'prepared by the init container' > /html/index.html; echo 'ready'"]
+      volumeMounts:
+        - name: html
+          mountPath: /html
+  containers:
+    - name: web
+      image: nginx:1.27
+      ports:
+        - containerPort: 80
+      volumeMounts:
+        - name: html
+          mountPath: /usr/share/nginx/html

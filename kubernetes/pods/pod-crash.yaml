@@ -1,0 +1,13 @@
+# A pod whose container always fails (exit 1). With restartPolicy Always, kubelet restarts it
+# with a growing delay, and the pod shows CrashLoopBackOff between attempts.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: lab-crash
+  namespace: lab-pods
+spec:
+  restartPolicy: Always
+  containers:
+    - name: app
+      image: busybox:1.37
+      command: ["sh", "-c", "echo \"starting at $(date)\"; sleep 2; echo 'something went wrong'; exit 1"]

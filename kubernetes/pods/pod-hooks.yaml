@@ -1,0 +1,27 @@
+# Lifecycle hooks. postStart runs right after the container starts; preStop runs when the pod is
+# asked to stop, before the container gets SIGTERM. Both hooks write to the main process's stdout
+# (/proc/1/fd/1) so their output shows up in 'kubectl logs'.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: lab-hooks
+  namespace: lab-pods
+spec:
+  terminationGracePeriodSeconds: 15
+  containers:
+    - name: app
+      image: busybox:1.37
+      command:
+        - sh
+        - -c
+        - |
+          trap 'echo "app: got SIGTERM, shutting down cleanly"; exit 0' TERM
+          echo "app: started"
+          while true; do sleep 1; done
+      lifecycle:
+        postStart:
+          exec:
+            command: ["sh", "-c", "echo \"postStart: ran at $(date +%T)\" > /proc/1/fd/1"]
+        preStop:
+          exec:
+            command: ["sh", "-c", "echo \"preStop: draining for 3 seconds at $(date +%T)\" > /proc/1/fd/1; sleep 3"]

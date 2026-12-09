@@ -1,0 +1,25 @@
+# Two containers in one pod. They share the pod's network (localhost) and an emptyDir volume:
+# the 'content' container rewrites index.html every 5 seconds and the 'web' container serves it.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: lab-sidecar
+  namespace: lab-pods
+spec:
+  volumes:
+    - name: html
+      emptyDir: {}
+  containers:
+    - name: web
+      image: nginx:1.27
+      ports:
+        - containerPort: 80
+      volumeMounts:
+        - name: html
+          mountPath: /usr/share/nginx/html
+    - name: content
+      image: busybox:1.37
+      command: ["sh", "-c", "while true; do echo \"generated at $(date)\" > /html/index.html; sleep 5; done"]
+      volumeMounts:
+        - name: html
+          mountPath: /html
