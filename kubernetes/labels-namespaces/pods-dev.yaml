@@ -1,0 +1,60 @@
+# Four pods in the dev namespace, labeled by what they are (app), which layer they belong to
+# (tier) and which release they run (version). lab-db has no version label on purpose, so the
+# "has the key" and "lacks the key" selectors have something to tell apart. The containers
+# run the pause image, which does nothing: in this lab only the labels matter.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: lab-web
+  namespace: lab-labels-dev
+  labels:
+    app: web
+    tier: frontend
+    version: v1
+  annotations:
+    description: "Serves the public pages; the stable release"
+spec:
+  containers:
+    - name: web
+      image: registry.k8s.io/pause:3.10
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: lab-web-canary
+  namespace: lab-labels-dev
+  labels:
+    app: web
+    tier: frontend
+    version: v2
+spec:
+  containers:
+    - name: web
+      image: registry.k8s.io/pause:3.10
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: lab-api
+  namespace: lab-labels-dev
+  labels:
+    app: api
+    tier: backend
+    version: v1
+spec:
+  containers:
+    - name: api
+      image: registry.k8s.io/pause:3.10
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: lab-db
+  namespace: lab-labels-dev
+  labels:
+    app: db
+    tier: backend
+spec:
+  containers:
+    - name: db
+      image: registry.k8s.io/pause:3.10

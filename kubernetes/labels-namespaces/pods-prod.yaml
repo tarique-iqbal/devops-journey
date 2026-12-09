@@ -1,0 +1,15 @@
+# One pod in the prod namespace with the same name as a pod in dev. Names only have to be
+# unique inside one namespace, so both lab-web pods exist side by side.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: lab-web
+  namespace: lab-labels-prod
+  labels:
+    app: web
+    tier: frontend
+    version: v1
+spec:
+  containers:
+    - name: web
+      image: registry.k8s.io/pause:3.10

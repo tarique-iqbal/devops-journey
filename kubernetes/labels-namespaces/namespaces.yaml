@@ -1,0 +1,18 @@
+# Two namespaces, one per environment. Namespaces are labeled too: 'env' says which environment
+# each one is for, and 'lab' marks both as belonging to this lab, so cleanup can delete them
+# with one label selector.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: lab-labels-dev
+  labels:
+    lab: labels-namespaces
+    env: dev
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: lab-labels-prod
+  labels:
+    lab: labels-namespaces
+    env: prod
