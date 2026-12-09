@@ -1,0 +1,23 @@
+# A ReplicaSet that keeps three nginx pods running. 'selector' says which pods it counts as
+# its own; 'template' is the pod it creates when there are too few. The template's labels
+# must match the selector, or the API server rejects the ReplicaSet.
+apiVersion: apps/v1
+kind: ReplicaSet
+metadata:
+  name: lab-web
+  namespace: lab-replicasets
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: lab-web
+  template:
+    metadata:
+      labels:
+        app: lab-web
+    spec:
+      containers:
+        - name: web
+          image: nginx:1.27
+          ports:
+            - containerPort: 80

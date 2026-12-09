@@ -1,0 +1,15 @@
+# A bare pod that happens to carry the label the ReplicaSet selects on. It has no owner when
+# it is created, so the ReplicaSet adopts it and then has one pod too many.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: lab-stray
+  namespace: lab-replicasets
+  labels:
+    app: lab-web
+spec:
+  containers:
+    - name: web
+      image: nginx:1.27
+      ports:
+        - containerPort: 80
