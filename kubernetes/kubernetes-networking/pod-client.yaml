@@ -1,0 +1,14 @@
+# A client pod pinned to lab-k8s-worker, so the lab knows which node's rules and connection
+# tracking table its requests go through. busybox has wget and nslookup.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: lab-client
+  namespace: lab-networking
+spec:
+  nodeSelector:
+    kubernetes.io/hostname: lab-k8s-worker
+  containers:
+    - name: client
+      image: busybox:1.37
+      command: ["sleep", "3600"]

@@ -1,0 +1,15 @@
+# A ClusterIP Service in front of the two pods. kube-proxy turns it into iptables rules on every
+# node, which Step 8 reads: port 80 on the ClusterIP is DNATed to port 8080 on one of the pods.
+apiVersion: v1
+kind: Service
+metadata:
+  name: lab-web
+  namespace: lab-networking
+spec:
+  type: ClusterIP
+  selector:
+    app: lab-web
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
