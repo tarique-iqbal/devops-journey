@@ -1,0 +1,13 @@
+# Configuration as key/value pairs. Short keys suit environment variables; a key whose value
+# is a whole file (app.properties) suits a mounted volume, where each key becomes a file.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: lab-settings
+  namespace: lab-config
+data:
+  APP_COLOR: blue
+  APP_MODE: dev
+  app.properties: |
+    greeting=hello
+    max_items=10

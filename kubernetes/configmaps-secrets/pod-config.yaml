@@ -1,0 +1,49 @@
+# A pod that reads the ConfigMap and the Secret in every common way:
+#   - one key as an environment variable (env.valueFrom)
+#   - every key as environment variables (envFrom)
+#   - every key as a file in a volume (/etc/app), which follows changes
+#   - one key through subPath (/etc/app-subpath), which does not follow changes
+#   - the Secret as files readable only by the owner (/etc/secret)
+apiVersion: v1
+kind: Pod
+metadata:
+  name: lab-app
+  namespace: lab-config
+spec:
+  containers:
+    - name: app
+      image: busybox:1.37
+      command: ["sleep", "3600"]
+      env:
+        - name: COLOR_FROM_KEY
+          valueFrom:
+            configMapKeyRef:
+              name: lab-settings
+              key: APP_COLOR
+        - name: DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: lab-db
+              key: DB_PASSWORD
+      envFrom:
+        - configMapRef:
+            name: lab-settings
+      volumeMounts:
+        - name: settings
+          mountPath: /etc/app
+          readOnly: true
+        - name: settings
+          mountPath: /etc/app-subpath/APP_COLOR
+          subPath: APP_COLOR
+          readOnly: true
+        - name: db
+          mountPath: /etc/secret
+          readOnly: true
+  volumes:
+    - name: settings
+      configMap:
+        name: lab-settings
+    - name: db
+      secret:
+        secretName: lab-db
+        defaultMode: 0400

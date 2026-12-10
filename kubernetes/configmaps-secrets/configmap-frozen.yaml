@@ -1,0 +1,10 @@
+# An immutable ConfigMap: its data can't change after creation. kubelet stops watching it,
+# which saves API server load in big clusters, and nobody can change it by accident.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: lab-frozen
+  namespace: lab-config
+immutable: true
+data:
+  RELEASE: "2026.12"

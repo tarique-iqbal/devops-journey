@@ -1,0 +1,15 @@
+# A pod that needs a ConfigMap that does not exist yet. kubelet can't build its environment,
+# so the container stays in CreateContainerConfigError until the ConfigMap appears.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: lab-missing
+  namespace: lab-config
+spec:
+  containers:
+    - name: app
+      image: busybox:1.37
+      command: ["sleep", "3600"]
+      envFrom:
+        - configMapRef:
+            name: lab-later
