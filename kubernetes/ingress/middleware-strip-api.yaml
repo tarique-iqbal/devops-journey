@@ -1,0 +1,12 @@
+# A Traefik Middleware (Traefik's own CRD, not part of Kubernetes) that removes the /api prefix
+# from the path before the request reaches the backend, and keeps the removed part in the
+# X-Forwarded-Prefix header. The Ingress in ingress-rewrite.yaml attaches it by annotation.
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: strip-api
+  namespace: lab-ingress
+spec:
+  stripPrefix:
+    prefixes:
+      - /api

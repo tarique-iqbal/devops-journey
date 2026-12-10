@@ -1,0 +1,25 @@
+# A rewrite, which the Ingress API has no field for: the annotation tells Traefik to run the
+# Middleware strip-api (referenced as <namespace>-<name>@kubernetescrd) on this route, so
+# www.lab.test/api/posts reaches lab-blog as /posts. Another controller would ignore this
+# annotation and need its own. This Ingress adds a path to the host lab-paths already uses;
+# the controller merges the rules of every Ingress of its class.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: lab-rewrite
+  namespace: lab-ingress
+  annotations:
+    traefik.ingress.kubernetes.io/router.middlewares: lab-ingress-strip-api@kubernetescrd
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: www.lab.test
+      http:
+        paths:
+          - path: /api
+            pathType: Prefix
+            backend:
+              service:
+                name: lab-blog
+                port:
+                  name: http

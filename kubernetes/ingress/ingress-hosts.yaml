@@ -1,0 +1,30 @@
+# Host-based routing: one Ingress, two hosts, each sent to its own Service. The controller reads
+# the Host header (or the TLS SNI name) of each request to pick the rule.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: lab-hosts
+  namespace: lab-ingress
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: shop.lab.test
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: lab-shop
+                port:
+                  name: http
+    - host: blog.lab.test
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: lab-blog
+                port:
+                  name: http

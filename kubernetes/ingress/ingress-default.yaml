@@ -1,0 +1,17 @@
+# A default backend: requests that match no host and path rule of any Ingress of this class go
+# to lab-default instead of getting the controller's own 404. Traefik turns spec.defaultBackend
+# into a catch-all router; the priority annotation keeps it below every other rule.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: lab-default
+  namespace: lab-ingress
+  annotations:
+    traefik.ingress.kubernetes.io/router.priority: "1"
+spec:
+  ingressClassName: traefik
+  defaultBackend:
+    service:
+      name: lab-default
+      port:
+        name: http

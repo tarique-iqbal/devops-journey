@@ -1,0 +1,37 @@
+# Helm values for the Traefik chart (traefik/traefik 43.1.0, Traefik v3.8.0). Only the settings
+# this lab changes or relies on; everything else is the chart's default.
+
+# The IngressClass 'traefik' (controller traefik.io/ingress-controller). Not the default class,
+# so every Ingress in the lab names it with spec.ingressClassName.
+ingressClass:
+  enabled: true
+  isDefaultClass: false
+  name: traefik
+
+providers:
+  # Reads Traefik's own CRDs; the lab uses one, a Middleware, for the rewrite in Step 10.
+  kubernetesCRD:
+    enabled: true
+  kubernetesIngress:
+    enabled: true
+    # Copy the LoadBalancer IP of Traefik's Service into each Ingress's status (ADDRESS column).
+    publishedService:
+      enabled: true
+    # Match pathType Prefix element by element, as the Ingress spec says (/shop matches
+    # /shop/cart but not /shopping). Traefik's default, false, matches character by character.
+    strictPrefixMatching: true
+
+# One line per request in Traefik's log, read in Step 11.
+accessLog:
+  enabled: true
+
+# An IngressRoute for Traefik's dashboard and API on the 'traefik' entrypoint (port 8080). That
+# entrypoint is not part of the Service, so it is only reachable with kubectl port-forward.
+ingressRoute:
+  dashboard:
+    enabled: true
+
+# Exposed as a LoadBalancer Service; on kind, cloud-provider-kind gives it the external IP.
+service:
+  spec:
+    type: LoadBalancer

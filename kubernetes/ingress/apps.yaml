@@ -1,0 +1,116 @@
+# Three small apps behind the Ingresses: shop, blog and default (the default backend). Each is
+# traefik/whoami, which answers every request with its name, the path and Host it received and
+# the request headers, so each answer shows where the Ingress sent the request and how.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lab-shop
+  namespace: lab-ingress
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: lab-shop
+  template:
+    metadata:
+      labels:
+        app: lab-shop
+    spec:
+      containers:
+        - name: whoami
+          image: traefik/whoami:v1.12.0
+          env:
+            - name: WHOAMI_NAME
+              value: shop
+          ports:
+            - name: http
+              containerPort: 80
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: lab-shop
+  namespace: lab-ingress
+spec:
+  selector:
+    app: lab-shop
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lab-blog
+  namespace: lab-ingress
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: lab-blog
+  template:
+    metadata:
+      labels:
+        app: lab-blog
+    spec:
+      containers:
+        - name: whoami
+          image: traefik/whoami:v1.12.0
+          env:
+            - name: WHOAMI_NAME
+              value: blog
+          ports:
+            - name: http
+              containerPort: 80
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: lab-blog
+  namespace: lab-ingress
+spec:
+  selector:
+    app: lab-blog
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lab-default
+  namespace: lab-ingress
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: lab-default
+  template:
+    metadata:
+      labels:
+        app: lab-default
+    spec:
+      containers:
+        - name: whoami
+          image: traefik/whoami:v1.12.0
+          env:
+            - name: WHOAMI_NAME
+              value: default-backend
+          ports:
+            - name: http
+              containerPort: 80
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: lab-default
+  namespace: lab-ingress
+spec:
+  selector:
+    app: lab-default
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

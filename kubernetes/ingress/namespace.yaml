@@ -1,0 +1,16 @@
+# Two namespaces: lab-ingress for the apps and their Ingress objects, lab-traefik for the
+# ingress controller, the way a cluster's platform team keeps its controller apart from app
+# teams. Both carry the label lab=ingress, which cleanup uses to delete them together.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: lab-ingress
+  labels:
+    lab: ingress
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: lab-traefik
+  labels:
+    lab: ingress

@@ -1,0 +1,36 @@
+# Path-based routing on one host, www.lab.test, and the two portable path types:
+#   Prefix  /shop   matches /shop, /shop/ and /shop/cart, but not /shopping (element by element)
+#   Exact   /about  matches /about only, not /about/ or /about/team
+# The backend sees the full original path; nothing is rewritten.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: lab-paths
+  namespace: lab-ingress
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: www.lab.test
+      http:
+        paths:
+          - path: /shop
+            pathType: Prefix
+            backend:
+              service:
+                name: lab-shop
+                port:
+                  name: http
+          - path: /blog
+            pathType: Prefix
+            backend:
+              service:
+                name: lab-blog
+                port:
+                  name: http
+          - path: /about
+            pathType: Exact
+            backend:
+              service:
+                name: lab-blog
+                port:
+                  name: http
