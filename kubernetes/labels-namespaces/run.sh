@@ -55,16 +55,41 @@ cluster_exists() { kind get clusters 2>/dev/null | grep -qx "$CLUSTER_NAME"; }
 # Return success if the lab's extra kubectl context exists.
 lab_context_exists() { kubectl config get-contexts -o name 2>/dev/null | grep -qx "$LAB_CONTEXT"; }
 
+# Stop if kube-proxy or CoreDNS isn't fully ready: without kube-proxy no Service IP works, and
+# without CoreDNS no Service name resolves. The usual cause on this host is running out of
+# inotify instances when another kind cluster runs too (see Troubleshooting in README.md).
+check_system_pods() {
+  local want ready
+  want=$(kubectl --context "$CONTEXT" -n kube-system get daemonset kube-proxy -o jsonpath='{.status.desiredNumberScheduled}')
+  ready=$(kubectl --context "$CONTEXT" -n kube-system get daemonset kube-proxy -o jsonpath='{.status.numberReady}')
+  if [[ "$ready" != "$want" ]]; then
+    echo "kube-proxy is ready on ${ready:-0} of $want nodes, so Services won't work." >&2
+    echo "Check: kubectl --context $CONTEXT -n kube-system get pods; see Troubleshooting in README.md" >&2
+    exit 1
+  fi
+  want=$(kubectl --context "$CONTEXT" -n kube-system get deployment coredns -o jsonpath='{.spec.replicas}')
+  ready=$(kubectl --context "$CONTEXT" -n kube-system get deployment coredns -o jsonpath='{.status.readyReplicas}')
+  if [[ "$ready" != "$want" ]]; then
+    echo "CoreDNS has ${ready:-0} of $want pods ready, so Service names won't resolve." >&2
+    echo "Check: kubectl --context $CONTEXT -n kube-system get pods; see Troubleshooting in README.md" >&2
+    exit 1
+  fi
+  echo "kube-proxy and CoreDNS are ready"
+}
+
 # Step 1: Check the tools and the cluster.
 # Stops if kind or kubectl is missing, or if the cluster from the cluster-setup lab does not
 # exist. Every later command passes --context kind-lab-k8s (or, in Step 8, the lab's own
 # context for the same cluster), whatever your current kubectl context is.
+# It also stops if kube-proxy or CoreDNS isn't ready, since every Service and DNS name in the
+# labs depends on them.
 check_cluster() {
   step "Step 1: Check the tools and the cluster"
   have kind || { echo "kind not found, install it first" >&2; exit 1; }
   have kubectl || { echo "kubectl not found, install it first" >&2; exit 1; }
   cluster_exists || { echo "cluster $CLUSTER_NAME not found, run ../cluster-setup/run.sh first" >&2; exit 1; }
   kc get nodes
+  check_system_pods
 }
 
 # Step 2: Create two namespaces.

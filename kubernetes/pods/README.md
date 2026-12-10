@@ -67,7 +67,7 @@ Everything is created in the namespace `lab-pods`, and `./run.sh cleanup` delete
 
 | # | Step | What it does |
 |---|------|--------------|
-| 1 | Check the tools and the cluster | Verifies kind and kubectl, and that the cluster `lab-k8s` exists; lists its nodes |
+| 1 | Check the tools and the cluster | Verifies kind and kubectl, and that the cluster `lab-k8s` exists; lists its nodes; checks that kube-proxy and CoreDNS are ready |
 | 2 | Create the namespace | `kubectl apply -f namespace.yaml` |
 | 3 | Create a pod from a manifest | Applies `pod-web.yaml`, waits for Ready, and shows its node, IP and events |
 | 4 | Inspect the pod | `describe`, then the phase, node, IP and conditions picked out with `jsonpath` |
@@ -113,6 +113,7 @@ You can read a pod manifest and say what each section is for. You can follow a n
 ## Troubleshooting
 
 - **`cluster lab-k8s not found`:** run `../cluster-setup/run.sh` first.
+- **Step 1 stops with "kube-proxy is ready on 0 of 3 nodes" or "CoreDNS has 0 of 2 pods ready":** the cluster's networking pods are failing, so Services and DNS names wouldn't work. Run `kubectl --context kind-lab-k8s -n kube-system logs <kube-proxy-pod> --previous`. If it says `too many open files`, another kind cluster is running too (after a reboot Docker restarts every kind node) and the host's inotify limit is too low for both: stop the other cluster's node container, or raise the limit (see the Troubleshooting section of [`cluster-setup`](../cluster-setup/README.md)). Then restart the pods: `kubectl --context kind-lab-k8s -n kube-system delete pod -l k8s-app=kube-proxy` and `kubectl --context kind-lab-k8s -n kube-system rollout restart deployment/coredns`.
 - **A pod stays `Pending`:** `kubectl --context kind-lab-k8s -n lab-pods describe pod <name>` and read the events. On a kind cluster it's usually still pulling the image.
 - **`ErrImagePull` or `ImagePullBackOff`:** Docker on the host can't reach Docker Hub, or the pull limit was hit. Check `docker pull nginx:1.27` on the host.
 - **`logs --previous` says there is no previous container:** the crashing pod hasn't restarted yet. Wait a few seconds and run it again.

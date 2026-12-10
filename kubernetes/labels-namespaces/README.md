@@ -57,7 +57,7 @@ Everything is created in the namespaces `lab-labels-dev` and `lab-labels-prod`, 
 
 | # | Step | What it does |
 |---|------|--------------|
-| 1 | Check the tools and the cluster | Verifies kind and kubectl, and that the cluster `lab-k8s` exists; lists its nodes |
+| 1 | Check the tools and the cluster | Verifies kind and kubectl, and that the cluster `lab-k8s` exists; lists its nodes; checks that kube-proxy and CoreDNS are ready |
 | 2 | Create two namespaces | Applies `namespaces.yaml`, lists all namespaces, then only the lab's by label |
 | 3 | Create labeled pods | Applies both pod manifests; shows the labels with `--show-labels` and as columns with `-L` |
 | 4 | Select pods by label | Equality, AND, `in`, `notin`, exists and does-not-exist selectors, and `-o name` |
@@ -99,6 +99,7 @@ You can explain why a Service or a ReplicaSet finds its pods by label rather tha
 ## Troubleshooting
 
 - **`cluster lab-k8s not found`:** run `../cluster-setup/run.sh` first.
+- **Step 1 stops with "kube-proxy is ready on 0 of 3 nodes" or "CoreDNS has 0 of 2 pods ready":** the cluster's networking pods are failing, so Services and DNS names wouldn't work. Run `kubectl --context kind-lab-k8s -n kube-system logs <kube-proxy-pod> --previous`. If it says `too many open files`, another kind cluster is running too (after a reboot Docker restarts every kind node) and the host's inotify limit is too low for both: stop the other cluster's node container, or raise the limit (see the Troubleshooting section of [`cluster-setup`](../cluster-setup/README.md)). Then restart the pods: `kubectl --context kind-lab-k8s -n kube-system delete pod -l k8s-app=kube-proxy` and `kubectl --context kind-lab-k8s -n kube-system rollout restart deployment/coredns`.
 - **`error: 'version' already has a value (v2), and --overwrite is false`:** expected in Step 5. Changing an existing label needs `--overwrite`.
 - **A set-based selector fails with a shell error such as `syntax error near unexpected token '('`:** quote it, as in `-l 'version in (v1,v2)'`. `!version` needs single quotes too, or the shell treats `!` as history expansion.
 - **`No resources found in default namespace.`:** expected in Step 7. Without `-n`, kubectl looks in the context's namespace, and the lab's pods aren't in `default`.
