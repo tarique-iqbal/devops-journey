@@ -1,0 +1,15 @@
+# A pod that requests more memory than any node has. The scheduler can't place it, so it stays
+# Pending, and its events say why. Requests are what the scheduler counts, not actual use.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: lab-too-big
+  namespace: lab-probes
+spec:
+  containers:
+    - name: app
+      image: busybox:1.37
+      command: ["sleep", "3600"]
+      resources:
+        requests:
+          memory: 64Gi

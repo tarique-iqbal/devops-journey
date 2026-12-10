@@ -1,0 +1,17 @@
+# A pod that tries to use a whole CPU with a limit of 100m (a tenth of a CPU). It is not killed:
+# the kernel throttles it, allowing 10 ms of CPU time in every 100 ms period.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: lab-cpu
+  namespace: lab-probes
+spec:
+  containers:
+    - name: app
+      image: busybox:1.37
+      command: ["sh", "-c", "while true; do :; done"]
+      resources:
+        requests:
+          cpu: 100m
+        limits:
+          cpu: 100m

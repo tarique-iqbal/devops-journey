@@ -1,0 +1,49 @@
+# Three pods, one per QoS class. Kubernetes picks the class from requests and limits:
+#   Guaranteed: every container has requests equal to limits for both CPU and memory
+#   Burstable:  at least one request or limit, but not Guaranteed
+#   BestEffort: no requests or limits at all
+apiVersion: v1
+kind: Pod
+metadata:
+  name: lab-guaranteed
+  namespace: lab-probes
+spec:
+  containers:
+    - name: app
+      image: busybox:1.37
+      command: ["sleep", "3600"]
+      resources:
+        requests:
+          cpu: 100m
+          memory: 32Mi
+        limits:
+          cpu: 100m
+          memory: 32Mi
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: lab-burstable
+  namespace: lab-probes
+spec:
+  containers:
+    - name: app
+      image: busybox:1.37
+      command: ["sleep", "3600"]
+      resources:
+        requests:
+          cpu: 50m
+          memory: 16Mi
+        limits:
+          memory: 64Mi
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: lab-besteffort
+  namespace: lab-probes
+spec:
+  containers:
+    - name: app
+      image: busybox:1.37
+      command: ["sleep", "3600"]

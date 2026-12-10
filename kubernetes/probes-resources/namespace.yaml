@@ -1,0 +1,5 @@
+# The namespace every object in this lab lives in. Deleting it deletes them all.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: lab-probes

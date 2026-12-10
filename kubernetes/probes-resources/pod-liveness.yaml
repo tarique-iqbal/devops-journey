@@ -1,0 +1,18 @@
+# A liveness probe: kubelet runs 'cat /tmp/healthy' every 5 seconds. When it fails twice in a
+# row, kubelet kills the container and restarts it. The container creates the file when it
+# starts, so a restart makes it healthy again.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: lab-liveness
+  namespace: lab-probes
+spec:
+  containers:
+    - name: app
+      image: busybox:1.37
+      command: ["sh", "-c", "touch /tmp/healthy; sleep 3600"]
+      livenessProbe:
+        exec:
+          command: ["cat", "/tmp/healthy"]
+        periodSeconds: 5
+        failureThreshold: 2

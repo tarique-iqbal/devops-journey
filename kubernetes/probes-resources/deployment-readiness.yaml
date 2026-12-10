@@ -1,0 +1,43 @@
+# A readiness probe: kubelet asks nginx for /ready.html every 3 seconds. The file doesn't exist
+# at first, so the pods run but are not Ready, and the Service sends them no traffic. Creating
+# or removing the file in a pod makes it Ready or not Ready, without restarting it.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lab-web
+  namespace: lab-probes
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: lab-web
+  template:
+    metadata:
+      labels:
+        app: lab-web
+    spec:
+      containers:
+        - name: web
+          image: nginx:1.27
+          ports:
+            - name: http
+              containerPort: 80
+          readinessProbe:
+            httpGet:
+              path: /ready.html
+              port: http
+            periodSeconds: 3
+            failureThreshold: 1
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: lab-web
+  namespace: lab-probes
+spec:
+  selector:
+    app: lab-web
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

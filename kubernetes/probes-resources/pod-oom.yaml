@@ -1,0 +1,20 @@
+# A pod that tries to use 150 MiB of memory with a 64 MiB limit. The kernel's OOM killer stops
+# it as soon as it goes over, and Kubernetes records the reason as OOMKilled (exit code 137).
+# restartPolicy Never keeps it stopped so the reason is easy to read.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: lab-oom
+  namespace: lab-probes
+spec:
+  restartPolicy: Never
+  containers:
+    - name: app
+      image: polinux/stress:1.0.4
+      command: ["stress"]
+      args: ["--vm", "1", "--vm-bytes", "150M", "--vm-hang", "1"]
+      resources:
+        requests:
+          memory: 32Mi
+        limits:
+          memory: 64Mi
