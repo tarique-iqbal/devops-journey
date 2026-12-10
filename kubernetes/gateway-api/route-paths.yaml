@@ -1,0 +1,53 @@
+# Path routing on www.lab.test, the same rules as lab 10's Ingress, plus the rewrite that
+# needed a Traefik annotation there. Here it is a standard filter, URLRewrite with
+# ReplacePrefixMatch, which every conformant implementation understands:
+#   PathPrefix /shop   /shop and /shop/cart, not /shopping (matched element by element)
+#   PathPrefix /blog
+#   Exact      /about  /about only
+#   PathPrefix /api    rewritten: /api/posts reaches lab-blog as /posts
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: lab-www
+  namespace: lab-gateway-apps
+spec:
+  parentRefs:
+    - name: lab-gateway
+      namespace: lab-gateway-infra
+  hostnames:
+    - www.lab.test
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /shop
+      backendRefs:
+        - name: lab-shop
+          port: 80
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /blog
+      backendRefs:
+        - name: lab-blog
+          port: 80
+    - matches:
+        - path:
+            type: Exact
+            value: /about
+      backendRefs:
+        - name: lab-blog
+          port: 80
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /api
+      filters:
+        - type: URLRewrite
+          urlRewrite:
+            path:
+              type: ReplacePrefixMatch
+              replacePrefixMatch: /
+      backendRefs:
+        - name: lab-blog
+          port: 80

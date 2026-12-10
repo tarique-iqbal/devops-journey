@@ -1,0 +1,115 @@
+# The app team's apps: shop, a new version shop-v2 for the canary in Step 10, and blog. Each is
+# traefik/whoami, which answers with its name, the request line and the headers it received.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lab-shop
+  namespace: lab-gateway-apps
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: lab-shop
+  template:
+    metadata:
+      labels:
+        app: lab-shop
+    spec:
+      containers:
+        - name: whoami
+          image: traefik/whoami:v1.12.0
+          env:
+            - name: WHOAMI_NAME
+              value: shop
+          ports:
+            - name: http
+              containerPort: 80
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: lab-shop
+  namespace: lab-gateway-apps
+spec:
+  selector:
+    app: lab-shop
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lab-shop-v2
+  namespace: lab-gateway-apps
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: lab-shop-v2
+  template:
+    metadata:
+      labels:
+        app: lab-shop-v2
+    spec:
+      containers:
+        - name: whoami
+          image: traefik/whoami:v1.12.0
+          env:
+            - name: WHOAMI_NAME
+              value: shop-v2
+          ports:
+            - name: http
+              containerPort: 80
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: lab-shop-v2
+  namespace: lab-gateway-apps
+spec:
+  selector:
+    app: lab-shop-v2
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lab-blog
+  namespace: lab-gateway-apps
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: lab-blog
+  template:
+    metadata:
+      labels:
+        app: lab-blog
+    spec:
+      containers:
+        - name: whoami
+          image: traefik/whoami:v1.12.0
+          env:
+            - name: WHOAMI_NAME
+              value: blog
+          ports:
+            - name: http
+              containerPort: 80
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: lab-blog
+  namespace: lab-gateway-apps
+spec:
+  selector:
+    app: lab-blog
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

@@ -1,0 +1,34 @@
+# One namespace per role in the Gateway API, all labeled lab=gateway-api for cleanup:
+#   lab-envoy-gateway   the controller, installed by the infrastructure provider
+#   lab-gateway-infra   the Gateway, owned by the cluster operator
+#   lab-gateway-apps    the apps and their HTTPRoutes, owned by an app team; the label
+#                       gateway-access=true is what the Gateway checks before it accepts routes
+#   lab-gateway-other   another team without that label, whose route the Gateway refuses
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: lab-envoy-gateway
+  labels:
+    lab: gateway-api
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: lab-gateway-infra
+  labels:
+    lab: gateway-api
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: lab-gateway-apps
+  labels:
+    lab: gateway-api
+    gateway-access: "true"
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: lab-gateway-other
+  labels:
+    lab: gateway-api

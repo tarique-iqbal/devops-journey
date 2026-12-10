@@ -1,0 +1,32 @@
+# A canary for shop.lab.test: replaces the HTTPRoute lab-shop from routes-hosts.yaml.
+#   Rule 1: requests with the header x-version: v2 always go to lab-shop-v2, so testers can
+#           reach the new version on purpose.
+#   Rule 2: everything else is split by weight, 90 to lab-shop and 10 to lab-shop-v2.
+# Header matches and weights are standard fields; with Ingress they needed annotations.
+# The more specific rule (with a header match) wins when both match.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: lab-shop
+  namespace: lab-gateway-apps
+spec:
+  parentRefs:
+    - name: lab-gateway
+      namespace: lab-gateway-infra
+  hostnames:
+    - shop.lab.test
+  rules:
+    - matches:
+        - headers:
+            - name: x-version
+              value: v2
+      backendRefs:
+        - name: lab-shop-v2
+          port: 80
+    - backendRefs:
+        - name: lab-shop
+          port: 80
+          weight: 90
+        - name: lab-shop-v2
+          port: 80
+          weight: 10

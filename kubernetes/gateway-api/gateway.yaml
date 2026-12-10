@@ -1,0 +1,21 @@
+# The Gateway: the cluster operator's part. One HTTP listener on port 80 for any host name. For
+# it, Envoy Gateway starts an Envoy proxy (a Deployment and a LoadBalancer Service) in the
+# controller's namespace. allowedRoutes decides who may attach routes: only namespaces labeled
+# gateway-access=true, so an app team can't publish on this Gateway without the operator's say.
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: lab-gateway
+  namespace: lab-gateway-infra
+spec:
+  gatewayClassName: lab-envoy
+  listeners:
+    - name: http
+      protocol: HTTP
+      port: 80
+      allowedRoutes:
+        namespaces:
+          from: Selector
+          selector:
+            matchLabels:
+              gateway-access: "true"

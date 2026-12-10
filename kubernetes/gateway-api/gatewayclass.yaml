@@ -1,0 +1,9 @@
+# The GatewayClass: the infrastructure provider's part. Cluster-scoped, like an IngressClass, it
+# names the controller that implements Gateways of this class. Envoy Gateway's controller
+# accepts every GatewayClass with this controllerName.
+apiVersion: gateway.networking.k8s.io/v1
+kind: GatewayClass
+metadata:
+  name: lab-envoy
+spec:
+  controllerName: gateway.envoyproxy.io/gatewayclass-controller

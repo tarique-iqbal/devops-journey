@@ -1,0 +1,19 @@
+# A route from a namespace the Gateway doesn't allow (no gateway-access=true label). It tries
+# to take over shop.lab.test; the Gateway refuses it, and the reason shows in the route's
+# status (Accepted=False, NotAllowedByListeners). Its backend doesn't exist either, which
+# doesn't matter: the route is never attached.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: lab-takeover
+  namespace: lab-gateway-other
+spec:
+  parentRefs:
+    - name: lab-gateway
+      namespace: lab-gateway-infra
+  hostnames:
+    - shop.lab.test
+  rules:
+    - backendRefs:
+        - name: lab-fake-shop
+          port: 80
