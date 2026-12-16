@@ -1,0 +1,14 @@
+# A claim for the static volume: at least 1Gi, ReadWriteOnce, class lab-manual. Kubernetes binds
+# it to a matching Available PV (lab-static-pv), one to one, at once.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: lab-static-claim
+  namespace: lab-persistence
+spec:
+  storageClassName: lab-manual
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi

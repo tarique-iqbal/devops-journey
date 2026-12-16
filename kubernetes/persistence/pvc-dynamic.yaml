@@ -1,0 +1,15 @@
+# Dynamic provisioning: no storageClassName, so the default StorageClass (kind's 'standard',
+# provisioner rancher.io/local-path) creates a PV for this claim on demand. Its binding mode is
+# WaitForFirstConsumer, so the claim stays Pending until a pod uses it, and the volume is then
+# made on the node the scheduler picked for that pod.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: lab-data
+  namespace: lab-persistence
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi

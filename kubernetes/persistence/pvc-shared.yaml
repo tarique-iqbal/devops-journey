@@ -1,0 +1,33 @@
+# A claim the default StorageClass can't fulfil: ReadWriteMany (many nodes writing at once)
+# needs network storage such as NFS or EFS, and local-path only offers ReadWriteOnce and
+# ReadWriteOncePod. The pod is the first consumer, so provisioning is tried, fails, and the
+# reason shows in the claim's events; the pod stays Pending.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: lab-shared
+  namespace: lab-persistence
+spec:
+  accessModes:
+    - ReadWriteMany
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: lab-shared-user
+  namespace: lab-persistence
+spec:
+  containers:
+    - name: app
+      image: busybox:1.37
+      command: ["sleep", "3600"]
+      volumeMounts:
+        - name: data
+          mountPath: /data
+  volumes:
+    - name: data
+      persistentVolumeClaim:
+        claimName: lab-shared

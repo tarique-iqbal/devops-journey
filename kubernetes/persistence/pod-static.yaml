@@ -1,0 +1,19 @@
+# A pod that mounts the static claim at /data. The pod names the claim, never the PV: the claim
+# is the app's request, the PV is the storage that fulfils it.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: lab-static-user
+  namespace: lab-persistence
+spec:
+  containers:
+    - name: app
+      image: busybox:1.37
+      command: ["sleep", "3600"]
+      volumeMounts:
+        - name: data
+          mountPath: /data
+  volumes:
+    - name: data
+      persistentVolumeClaim:
+        claimName: lab-static-claim

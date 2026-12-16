@@ -1,0 +1,38 @@
+# Two containers sharing an emptyDir volume, the pod's scratch space.
+#   writer  appends the time to /cache/log.txt every 2 seconds. If /tmp/crash exists (in its own
+#           container filesystem, not the volume) it exits with an error, so Step 4 can make the
+#           container restart on purpose.
+#   reader  only sleeps; Step 3 reads the writer's file through it, to show the volume is shared.
+# 'scratch' is an emptyDir with medium Memory: a tmpfs in RAM, counted against the containers'
+# memory, capped here at 16Mi.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: lab-cache
+  namespace: lab-persistence
+spec:
+  containers:
+    - name: writer
+      image: busybox:1.37
+      command:
+        - sh
+        - -c
+        - while true; do date >> /cache/log.txt; [ -f /tmp/crash ] && exit 1; sleep 2; done
+      volumeMounts:
+        - name: cache
+          mountPath: /cache
+        - name: scratch
+          mountPath: /scratch
+    - name: reader
+      image: busybox:1.37
+      command: ["sleep", "3600"]
+      volumeMounts:
+        - name: cache
+          mountPath: /cache
+  volumes:
+    - name: cache
+      emptyDir: {}
+    - name: scratch
+      emptyDir:
+        medium: Memory
+        sizeLimit: 16Mi

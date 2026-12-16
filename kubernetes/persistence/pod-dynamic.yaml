@@ -1,0 +1,18 @@
+# The first consumer of lab-data: when this pod is scheduled, the provisioner creates the PV.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: lab-data-user
+  namespace: lab-persistence
+spec:
+  containers:
+    - name: app
+      image: busybox:1.37
+      command: ["sleep", "3600"]
+      volumeMounts:
+        - name: data
+          mountPath: /data
+  volumes:
+    - name: data
+      persistentVolumeClaim:
+        claimName: lab-data

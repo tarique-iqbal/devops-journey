@@ -1,0 +1,29 @@
+# Static provisioning: an administrator creates the PersistentVolume by hand, before anyone
+# asks for it. This one is a directory on the node lab-k8s-worker (hostPath, created if
+# missing); nodeAffinity tells the scheduler that pods using it must run on that node.
+# storageClassName lab-manual matches no StorageClass object; it only pairs this PV with claims
+# that ask for the same class. Retain keeps the PV and its data when the claim is deleted.
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: lab-static-pv
+  labels:
+    lab: persistence
+spec:
+  capacity:
+    storage: 1Gi
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: lab-manual
+  hostPath:
+    path: /var/lab-persistence-static
+    type: DirectoryOrCreate
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - key: kubernetes.io/hostname
+              operator: In
+              values:
+                - lab-k8s-worker

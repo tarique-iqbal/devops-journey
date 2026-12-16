@@ -1,0 +1,6 @@
+# The namespace every namespaced object in this lab lives in. The static PersistentVolume is
+# cluster-scoped, so cleanup deletes it separately.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: lab-persistence
