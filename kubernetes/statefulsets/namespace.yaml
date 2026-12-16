@@ -1,0 +1,6 @@
+# The namespace every object in this lab lives in. Deleting it deletes the StatefulSet's pods
+# and claims too, and with them their dynamically provisioned volumes.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: lab-statefulsets

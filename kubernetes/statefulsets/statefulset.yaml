@@ -1,0 +1,68 @@
+# A three-pod Valkey (the open-source Redis fork) as a StatefulSet.
+#   - Pods are named lab-valkey-0, -1, -2 and start one at a time, in order (OrderedReady).
+#   - Each pod gets its own claim, data-lab-valkey-N, from volumeClaimTemplates, and keeps it
+#     across restarts, rescheduling and scale-down.
+#   - The pod's name decides its role: lab-valkey-0 is the primary; the others replicate from
+#     it through its stable DNS name, lab-valkey-0.lab-valkey, which survives its IP changing.
+#   - appendonly writes every change to /data, so a restarted pod reloads its data.
+# LAB_REVISION does nothing in Valkey; Step 10 changes it to roll out a new pod template.
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: lab-valkey
+  namespace: lab-statefulsets
+spec:
+  serviceName: lab-valkey
+  replicas: 3
+  podManagementPolicy: OrderedReady
+  selector:
+    matchLabels:
+      app: lab-valkey
+  updateStrategy:
+    type: RollingUpdate
+    rollingUpdate:
+      partition: 0
+  persistentVolumeClaimRetentionPolicy:
+    whenDeleted: Retain
+    whenScaled: Retain
+  template:
+    metadata:
+      labels:
+        app: lab-valkey
+    spec:
+      terminationGracePeriodSeconds: 10
+      containers:
+        - name: valkey
+          image: valkey/valkey:9.0-alpine
+          command:
+            - sh
+            - -c
+            - |
+              if [ "$(hostname)" = "lab-valkey-0" ]; then
+                exec valkey-server --appendonly yes --dir /data
+              else
+                exec valkey-server --appendonly yes --dir /data \
+                  --replicaof lab-valkey-0.lab-valkey 6379
+              fi
+          env:
+            - name: LAB_REVISION
+              value: "1"
+          ports:
+            - name: valkey
+              containerPort: 6379
+          readinessProbe:
+            exec:
+              command: ["valkey-cli", "ping"]
+            periodSeconds: 2
+          volumeMounts:
+            - name: data
+              mountPath: /data
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes:
+          - ReadWriteOnce
+        resources:
+          requests:
+            storage: 256Mi

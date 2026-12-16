@@ -1,0 +1,18 @@
+# A headless Service (clusterIP: None): no virtual IP and no load balancing. DNS answers its
+# name with the IPs of all ready pods, and, because the StatefulSet names it as its
+# serviceName, gives every pod its own stable name: lab-valkey-0.lab-valkey, lab-valkey-1...
+# publishNotReadyAddresses lets the replicas resolve lab-valkey-0 while it is still starting.
+apiVersion: v1
+kind: Service
+metadata:
+  name: lab-valkey
+  namespace: lab-statefulsets
+spec:
+  clusterIP: None
+  publishNotReadyAddresses: true
+  selector:
+    app: lab-valkey
+  ports:
+    - name: valkey
+      port: 6379
+      targetPort: valkey
