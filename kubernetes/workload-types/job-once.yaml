@@ -1,0 +1,21 @@
+# A Job that runs one pod to completion: a one-off task such as a database migration.
+# restartPolicy must be Never or OnFailure (a Job's pod is meant to finish).
+# ttlSecondsAfterFinished deletes the Job and its pod 60 seconds after it finishes, so finished
+# Jobs don't pile up; Step 8 checks that it is gone.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: lab-once
+  namespace: lab-workloads
+spec:
+  ttlSecondsAfterFinished: 60
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: task
+          image: busybox:1.37
+          command:
+            - sh
+            - -c
+            - echo "migrating the database... (pretend)"; sleep 5; echo "done"

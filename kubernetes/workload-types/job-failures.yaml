@@ -1,0 +1,59 @@
+# Three Jobs that fail, each in a different way.
+#   lab-flaky    exits 1 every time. backoffLimit 2 allows two retries, each a new pod after an
+#                exponential delay (10s, 20s...), then the Job fails with BackoffLimitExceeded.
+#   lab-fatal    exits 42, which this app uses for "bad input, retrying won't help". The
+#                podFailurePolicy rule fails the whole Job on that exit code at once, without
+#                using up the retries.
+#   lab-timeout  would run for 5 minutes, but activeDeadlineSeconds stops the Job after 10
+#                seconds, whatever its pods are doing: DeadlineExceeded.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: lab-flaky
+  namespace: lab-workloads
+spec:
+  backoffLimit: 2
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: task
+          image: busybox:1.37
+          command: ["sh", "-c", "echo \"attempt in $(hostname)\"; exit 1"]
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: lab-fatal
+  namespace: lab-workloads
+spec:
+  backoffLimit: 5
+  podFailurePolicy:
+    rules:
+      - action: FailJob
+        onExitCodes:
+          containerName: task
+          operator: In
+          values: [42]
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: task
+          image: busybox:1.37
+          command: ["sh", "-c", "echo 'input file is corrupt'; exit 42"]
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: lab-timeout
+  namespace: lab-workloads
+spec:
+  activeDeadlineSeconds: 10
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: task
+          image: busybox:1.37
+          command: ["sh", "-c", "echo 'starting a long report'; sleep 300"]

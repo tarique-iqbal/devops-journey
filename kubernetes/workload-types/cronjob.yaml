@@ -1,0 +1,25 @@
+# A CronJob that creates a Job every minute (standard cron syntax, in the given time zone).
+#   concurrencyPolicy Forbid    skip a run if the previous one is still going
+#   startingDeadlineSeconds     a run that can't start within 30s of its time is skipped
+#   history limits              keep the last 2 successful and 1 failed Job, delete older ones
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: lab-tick
+  namespace: lab-workloads
+spec:
+  schedule: "* * * * *"
+  timeZone: Etc/UTC
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 30
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: tick
+              image: busybox:1.37
+              command: ["sh", "-c", "echo \"tick at $(date -u +%H:%M:%S) UTC\""]

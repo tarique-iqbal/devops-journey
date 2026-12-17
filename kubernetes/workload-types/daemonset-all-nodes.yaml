@@ -1,0 +1,50 @@
+# The same DaemonSet with one change: a toleration for the control-plane taint, so it also
+# runs on lab-k8s-control-plane. Applying it changes the pod template, so the DaemonSet rolls
+# its pods one node at a time (maxUnavailable 1) and adds the third.
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: lab-node-agent
+  namespace: lab-workloads
+spec:
+  selector:
+    matchLabels:
+      app: lab-node-agent
+  updateStrategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 1
+  template:
+    metadata:
+      labels:
+        app: lab-node-agent
+    spec:
+      terminationGracePeriodSeconds: 5
+      tolerations:
+        - key: node-role.kubernetes.io/control-plane
+          operator: Exists
+          effect: NoSchedule
+      containers:
+        - name: agent
+          image: busybox:1.37
+          command:
+            - sh
+            - -c
+            - echo "agent on $NODE_NAME, $(ls /host/var/log | wc -l) entries in /var/log"; sleep 3600
+          env:
+            - name: NODE_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: spec.nodeName
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+          volumeMounts:
+            - name: varlog
+              mountPath: /host/var/log
+              readOnly: true
+      volumes:
+        - name: varlog
+          hostPath:
+            path: /var/log
