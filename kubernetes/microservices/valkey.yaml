@@ -1,0 +1,87 @@
+# The database tier: one Valkey pod with a password and a volume.
+#   - The Secret holds the password. Valkey reads it here, and the API reads the same Secret,
+#     so the two agree without the password being written into either manifest.
+#   - The headless Service gives the pod the stable name lab-valkey, which the API's ConfigMap
+#     names. With one pod, the name resolves straight to that pod's IP.
+#   - A StatefulSet with one replica, rather than a Deployment, so the pod keeps its claim
+#     data-lab-valkey-0 and appendonly reloads the data after a restart (lab 13 has the details).
+# The password is made up for the lab; real ones come from a secret manager, never from Git.
+apiVersion: v1
+kind: Secret
+metadata:
+  name: lab-valkey-auth
+  namespace: lab-microservices
+type: Opaque
+stringData:
+  password: lab-not-a-real-password
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: lab-valkey
+  namespace: lab-microservices
+spec:
+  clusterIP: None
+  selector:
+    app: lab-valkey
+  ports:
+    - name: valkey
+      port: 6379
+      targetPort: valkey
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: lab-valkey
+  namespace: lab-microservices
+spec:
+  serviceName: lab-valkey
+  replicas: 1
+  selector:
+    matchLabels:
+      app: lab-valkey
+  template:
+    metadata:
+      labels:
+        app: lab-valkey
+        tier: database
+    spec:
+      terminationGracePeriodSeconds: 10
+      containers:
+        - name: valkey
+          image: valkey/valkey:9.0-alpine
+          command:
+            - sh
+            - -c
+            - exec valkey-server --appendonly yes --dir /data --requirepass "$VALKEY_PASSWORD"
+          env:
+            - name: VALKEY_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: lab-valkey-auth
+                  key: password
+          ports:
+            - name: valkey
+              containerPort: 6379
+          readinessProbe:
+            exec:
+              command: ["sh", "-c", 'valkey-cli --no-auth-warning -a "$VALKEY_PASSWORD" ping']
+            periodSeconds: 3
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              memory: 128Mi
+          volumeMounts:
+            - name: data
+              mountPath: /data
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes:
+          - ReadWriteOnce
+        resources:
+          requests:
+            storage: 256Mi

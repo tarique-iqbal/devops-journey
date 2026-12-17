@@ -1,0 +1,100 @@
+# The API tier: app.py (mounted from the ConfigMap lab-api-code, which run.sh creates from the
+# file) running in a stock python image, two replicas behind the ClusterIP Service lab-api.
+#   - lab-api-config holds the settings that aren't secret: where Valkey is, and a greeting
+#     that Step 12 changes. envFrom turns every key into an environment variable.
+#   - VALKEY_PASSWORD comes from the same Secret Valkey uses.
+#   - Liveness asks only whether the process answers; readiness also asks Valkey, so when the
+#     database is down the API pods leave the Service's endpoints and the Gateway stops sending
+#     them traffic (Step 13).
+#   - It runs as nobody, read-only, with no extra privileges: it needs nothing else.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: lab-api-config
+  namespace: lab-microservices
+data:
+  VALKEY_HOST: lab-valkey
+  VALKEY_PORT: "6379"
+  GREETING: hello from the lab API
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lab-api
+  namespace: lab-microservices
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: lab-api
+  template:
+    metadata:
+      labels:
+        app: lab-api
+        tier: api
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        runAsGroup: 65534
+      containers:
+        - name: api
+          image: python:3.14-alpine
+          command: ["python", "-u", "/app/app.py"]
+          envFrom:
+            - configMapRef:
+                name: lab-api-config
+          env:
+            - name: VALKEY_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: lab-valkey-auth
+                  key: password
+            - name: PYTHONDONTWRITEBYTECODE
+              value: "1"
+          ports:
+            - name: http
+              containerPort: 8080
+          livenessProbe:
+            httpGet:
+              path: /api/health
+              port: http
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /api/ready
+              port: http
+            periodSeconds: 3
+            failureThreshold: 1
+          resources:
+            requests:
+              cpu: 50m
+              memory: 32Mi
+            limits:
+              memory: 64Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: code
+              mountPath: /app
+              readOnly: true
+      volumes:
+        - name: code
+          configMap:
+            name: lab-api-code
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: lab-api
+  namespace: lab-microservices
+spec:
+  selector:
+    app: lab-api
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

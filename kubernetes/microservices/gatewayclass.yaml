@@ -1,0 +1,8 @@
+# The GatewayClass, the same as in lab 11: Envoy Gateway's controller serves every Gateway of
+# this class.
+apiVersion: gateway.networking.k8s.io/v1
+kind: GatewayClass
+metadata:
+  name: lab-envoy
+spec:
+  controllerName: gateway.envoyproxy.io/gatewayclass-controller

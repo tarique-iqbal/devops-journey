@@ -1,0 +1,58 @@
+<!doctype html>
+<!-- The lab's frontend: a static page served by nginx from the ConfigMap lab-frontend-html.
+     Its script calls /api/... on the same host; the Gateway's HTTPRoute sends those requests
+     to the API, so the browser never needs to know where the API runs. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Lab notes</title>
+  <style>
+    body { font-family: sans-serif; max-width: 40rem; margin: 2rem auto; }
+    #info { color: #555; }
+    .error { color: #b00; }
+  </style>
+</head>
+<body>
+  <h1>Lab notes</h1>
+  <p id="info">Loading...</p>
+  <form id="form">
+    <input id="note" maxlength="200" placeholder="Write a note" required>
+    <button>Add</button>
+  </form>
+  <ul id="notes"></ul>
+  <script>
+    async function getJson(path, options) {
+      const r = await fetch(path, options);
+      const body = await r.json();
+      if (!r.ok) throw new Error(body.error || r.status);
+      return body;
+    }
+    async function load() {
+      const info = document.getElementById("info");
+      try {
+        const i = await getJson("/api/info");
+        info.textContent = `${i.greeting} (pod ${i.pod}, visit ${i.visits})`;
+        info.className = "";
+        const n = await getJson("/api/notes");
+        const list = document.getElementById("notes");
+        list.replaceChildren(...n.notes.map(t => {
+          const li = document.createElement("li");
+          li.textContent = t;
+          return li;
+        }));
+      } catch (e) {
+        info.textContent = `The API is not answering: ${e.message}`;
+        info.className = "error";
+      }
+    }
+    document.getElementById("form").addEventListener("submit", async ev => {
+      ev.preventDefault();
+      const note = document.getElementById("note");
+      await fetch("/api/notes", { method: "POST", body: note.value });
+      note.value = "";
+      load();
+    });
+    load();
+  </script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+# The app's entry point: a Gateway in the app's own namespace (one team owns everything here,
+# so allowedRoutes is Same; lab 11 showed the split across teams), and one HTTPRoute for
+# app.lab.test that sends /api to the API and everything else to the frontend. PathPrefix
+# matches whole path elements and the longer prefix wins, so /api/notes reaches the API and
+# /apis or / reach the frontend. The API serves its paths under /api, so nothing is rewritten.
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: lab-gateway
+  namespace: lab-microservices
+spec:
+  gatewayClassName: lab-envoy
+  listeners:
+    - name: http
+      protocol: HTTP
+      port: 80
+      hostname: app.lab.test
+      allowedRoutes:
+        namespaces:
+          from: Same
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: lab-app
+  namespace: lab-microservices
+spec:
+  parentRefs:
+    - name: lab-gateway
+  hostnames:
+    - app.lab.test
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /api
+      backendRefs:
+        - name: lab-api
+          port: 80
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - name: lab-frontend
+          port: 80

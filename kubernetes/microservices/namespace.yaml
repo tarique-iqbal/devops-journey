@@ -1,0 +1,16 @@
+# Two namespaces, both labeled lab=microservices for cleanup:
+#   lab-envoy-gateway   Envoy Gateway and the Envoy proxy it starts for the Gateway (as in lab 11)
+#   lab-microservices   the app (frontend, API, database), its Gateway and its HTTPRoute
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: lab-envoy-gateway
+  labels:
+    lab: microservices
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: lab-microservices
+  labels:
+    lab: microservices
