@@ -1,0 +1,71 @@
+# The app to scale: burn.py (from the ConfigMap lab-cpu-code, which run.sh creates from the
+# file) in a stock python image, behind the Service lab-cpu.
+# The CPU request (200m) is what the HPA measures against: 50% utilization means 100m used
+# per pod on average. Without a request the HPA can't compute a percentage (Step 9). The
+# limit (500m) throttles a pod that gets too much load, instead of letting it take the node.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lab-cpu
+  namespace: lab-autoscaling
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: lab-cpu
+  template:
+    metadata:
+      labels:
+        app: lab-cpu
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+      containers:
+        - name: app
+          image: python:3.14-alpine
+          command: ["python", "-u", "/app/burn.py"]
+          env:
+            - name: WORK_MS
+              value: "20"
+            - name: PYTHONDONTWRITEBYTECODE
+              value: "1"
+          ports:
+            - name: http
+              containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 5
+          resources:
+            requests:
+              cpu: 200m
+              memory: 32Mi
+            limits:
+              cpu: 500m
+              memory: 64Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+          volumeMounts:
+            - name: code
+              mountPath: /app
+              readOnly: true
+      volumes:
+        - name: code
+          configMap:
+            name: lab-cpu-code
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: lab-cpu
+  namespace: lab-autoscaling
+spec:
+  selector:
+    app: lab-cpu
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

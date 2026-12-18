@@ -1,0 +1,31 @@
+# The load generator: each pod sends one request at a time to the Service lab-cpu, with a
+# short pause in between, forever. It starts at 0 replicas; Step 7 scales it up to add load
+# and Step 8 back to 0. Each load pod keeps about a quarter of a CPU busy in the app, spread
+# over however many app pods there are.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lab-load
+  namespace: lab-autoscaling
+spec:
+  replicas: 0
+  selector:
+    matchLabels:
+      app: lab-load
+  template:
+    metadata:
+      labels:
+        app: lab-load
+    spec:
+      terminationGracePeriodSeconds: 1
+      containers:
+        - name: load
+          image: busybox:1.37
+          command:
+            - sh
+            - -c
+            - while true; do wget -q -T 2 -O /dev/null http://lab-cpu/; sleep 0.05; done
+          resources:
+            requests:
+              cpu: 20m
+              memory: 8Mi

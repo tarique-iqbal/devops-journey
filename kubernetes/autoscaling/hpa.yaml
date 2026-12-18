@@ -1,0 +1,34 @@
+# The HorizontalPodAutoscaler for lab-cpu (autoscaling/v2).
+#   Target: average CPU utilization of 50% of the pods' request, between 1 and 8 replicas.
+#   Every 15 s the controller computes desired = ceil(current replicas x current / target)
+#   and changes the Deployment's replicas (it is a client of the scale subresource, like
+#   'kubectl scale').
+#   behavior: scale up at once (the default), but wait for 60 s of lower recommendations
+#   before scaling down (the default is 300 s, too long for a lab) and then remove at most
+#   half of the pods per 15 s. This stops flapping when load dips briefly.
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: lab-cpu
+  namespace: lab-autoscaling
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: lab-cpu
+  minReplicas: 1
+  maxReplicas: 8
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 50
+  behavior:
+    scaleDown:
+      stabilizationWindowSeconds: 60
+      policies:
+        - type: Percent
+          value: 50
+          periodSeconds: 15

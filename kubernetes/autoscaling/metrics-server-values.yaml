@@ -1,0 +1,6 @@
+# Helm values for metrics-server (chart 3.14.0, metrics-server v0.9.0).
+# kind's kubelets serve self-signed certificates that don't name the node's IP, so
+# metrics-server can't verify them; --kubelet-insecure-tls skips the check. Fine on a local
+# lab cluster, never on a real one (EKS kubelets have proper certificates).
+args:
+  - --kubelet-insecure-tls

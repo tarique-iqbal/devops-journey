@@ -1,0 +1,24 @@
+# A VerticalPodAutoscaler for lab-cpu in recommendation mode (updateMode Off): the recommender
+# writes target, lowerBound and upperBound requests per container into the status, and
+# nothing applies them. The other modes (Initial, Recreate, InPlaceOrRecreate) need the
+# updater and admission controller, which this lab doesn't install.
+# Don't let a VPA apply CPU or memory recommendations to pods an HPA scales on the same
+# metric: changing the request changes the utilization the HPA sees, and the two fight.
+apiVersion: autoscaling.k8s.io/v1
+kind: VerticalPodAutoscaler
+metadata:
+  name: lab-cpu
+  namespace: lab-autoscaling
+spec:
+  targetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: lab-cpu
+  updatePolicy:
+    updateMode: "Off"
+  resourcePolicy:
+    containerPolicies:
+      - containerName: app
+        minAllowed:
+          cpu: 20m
+          memory: 16Mi

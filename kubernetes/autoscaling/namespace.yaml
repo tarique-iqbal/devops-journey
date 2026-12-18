@@ -1,0 +1,16 @@
+# Two namespaces, both labeled lab=autoscaling for cleanup:
+#   lab-autoscaling          the app, its load generator, the autoscalers
+#   lab-autoscaling-system   the add-ons: metrics-server and the VPA recommender
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: lab-autoscaling
+  labels:
+    lab: autoscaling
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: lab-autoscaling-system
+  labels:
+    lab: autoscaling

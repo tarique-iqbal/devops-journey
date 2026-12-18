@@ -1,0 +1,43 @@
+# A common mistake: an HPA on CPU utilization for pods without a CPU request. Utilization is
+# usage divided by request, so there is nothing to divide by: the HPA shows <unknown>, its
+# ScalingActive condition turns False and it logs FailedGetResourceMetric ("missing request
+# for cpu"). It never scales. The fix is a request, or a target of type AverageValue
+# (absolute millicores) instead of Utilization.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lab-no-requests
+  namespace: lab-autoscaling
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: lab-no-requests
+  template:
+    metadata:
+      labels:
+        app: lab-no-requests
+    spec:
+      containers:
+        - name: pause
+          image: registry.k8s.io/pause:3.10
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: lab-no-requests
+  namespace: lab-autoscaling
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: lab-no-requests
+  minReplicas: 1
+  maxReplicas: 3
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 50

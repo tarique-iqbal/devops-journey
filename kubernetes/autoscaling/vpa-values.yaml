@@ -1,0 +1,13 @@
+# Helm values for the Vertical Pod Autoscaler (chart 0.18.0, VPA 1.8.1), recommender only:
+#   - the recommender watches usage and writes recommendations into each VPA's status;
+#   - the updater (evicts pods to apply them) and the admission controller (rewrites
+#     requests of new pods, needs a webhook and certificates) are turned off.
+# So nothing is ever changed: the lab only reads the recommendations.
+# crds.keep false lets 'helm uninstall' delete the two VPA CRDs (the chart keeps them by
+# default); cleanup also deletes them by name in case they remain.
+admissionController:
+  enabled: false
+updater:
+  enabled: false
+crds:
+  keep: false
