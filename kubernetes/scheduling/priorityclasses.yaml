@@ -1,0 +1,35 @@
+# Three PriorityClasses (cluster-scoped, labeled lab=scheduling for cleanup). A higher value
+# goes first in the scheduling queue and, when nothing fits, may evict (preempt) lower ones.
+#   lab-low                value 1000
+#   lab-high               value 100000, preempts lower-priority pods when it doesn't fit
+#   lab-high-no-preempt    value 100000 but preemptionPolicy Never: first in the queue, but
+#                          waits for room instead of evicting anyone
+# The built-in classes system-cluster-critical and system-node-critical (2 billion and more)
+# protect the cluster's own pods; pods without a class get priority 0.
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: lab-low
+  labels:
+    lab: scheduling
+value: 1000
+description: Lab 16, preemptible filler
+---
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: lab-high
+  labels:
+    lab: scheduling
+value: 100000
+description: Lab 16, may preempt lab-low
+---
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: lab-high-no-preempt
+  labels:
+    lab: scheduling
+value: 100000
+preemptionPolicy: Never
+description: Lab 16, high priority without preemption

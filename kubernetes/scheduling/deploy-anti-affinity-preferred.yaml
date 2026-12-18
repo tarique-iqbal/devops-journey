@@ -1,0 +1,30 @@
+# The same Deployment with the anti-affinity made soft: the scheduler still spreads the pods
+# when it can, but places the third one on a node that already has one rather than leaving it
+# Pending. Applying it changes the pod template, so a rollout replaces all three pods.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lab-web
+  namespace: lab-scheduling
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: lab-web
+  template:
+    metadata:
+      labels:
+        app: lab-web
+    spec:
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                topologyKey: kubernetes.io/hostname
+                labelSelector:
+                  matchLabels:
+                    app: lab-web
+      containers:
+        - name: pause
+          image: registry.k8s.io/pause:3.10

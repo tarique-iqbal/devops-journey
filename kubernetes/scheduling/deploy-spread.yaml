@@ -1,0 +1,31 @@
+# Topology spread over zones: the counts of lab-spread pods in zone-a and zone-b may differ by
+# at most 1 (maxSkew). Nodes without the zone label (the control-plane node) are not a zone and
+# get no pods. whenUnsatisfiable DoNotSchedule makes it hard: a pod that would break the skew
+# stays Pending (ScheduleAnyway would only lower the score). Step 10 cordons zone-b's node:
+# the default nodeTaintsPolicy Ignore still counts that zone, so zone-a may only get one pod
+# more than zone-b has, and the rest wait.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lab-spread
+  namespace: lab-scheduling
+spec:
+  replicas: 4
+  selector:
+    matchLabels:
+      app: lab-spread
+  template:
+    metadata:
+      labels:
+        app: lab-spread
+    spec:
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: lab.example.com/zone
+          whenUnsatisfiable: DoNotSchedule
+          labelSelector:
+            matchLabels:
+              app: lab-spread
+      containers:
+        - name: pause
+          image: registry.k8s.io/pause:3.10

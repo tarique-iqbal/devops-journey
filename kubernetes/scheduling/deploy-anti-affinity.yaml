@@ -1,0 +1,28 @@
+# Required pod anti-affinity: no two lab-web pods on the same node (topologyKey hostname: the
+# "same place" is one node). Two workers, three replicas, the control-plane node tainted: two
+# pods run and the third stays Pending, because the rule is hard.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lab-web
+  namespace: lab-scheduling
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: lab-web
+  template:
+    metadata:
+      labels:
+        app: lab-web
+    spec:
+      affinity:
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - topologyKey: kubernetes.io/hostname
+              labelSelector:
+                matchLabels:
+                  app: lab-web
+      containers:
+        - name: pause
+          image: registry.k8s.io/pause:3.10

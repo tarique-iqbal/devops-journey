@@ -1,0 +1,8 @@
+# The lab's namespace. Everything else the lab adds is on the nodes (labels, a taint, a
+# cordon, an extended resource) or cluster-scoped (PriorityClasses); cleanup removes those too.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: lab-scheduling
+  labels:
+    lab: scheduling

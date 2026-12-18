@@ -1,0 +1,28 @@
+# Low-priority filler that takes both "slots" of the made-up extended resource
+# lab.example.com/slot, which Step 11 advertises on lab-k8s-worker only (2 of them). Extended
+# resources are counted like CPU and memory but are whole numbers, and requests must equal
+# limits (giving only the limit sets both). Using slots instead of CPU makes "the node is
+# full" exact, whatever the host's CPU count.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lab-filler
+  namespace: lab-scheduling
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: lab-filler
+  template:
+    metadata:
+      labels:
+        app: lab-filler
+    spec:
+      priorityClassName: lab-low
+      terminationGracePeriodSeconds: 5
+      containers:
+        - name: pause
+          image: registry.k8s.io/pause:3.10
+          resources:
+            limits:
+              lab.example.com/slot: "1"

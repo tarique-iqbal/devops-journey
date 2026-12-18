@@ -1,0 +1,26 @@
+# nodeSelector: the simplest placement rule. Every key=value must be among the node's labels.
+#   lab-ssd asks for disk=ssd, which Step 3 put on lab-k8s-worker only.
+#   lab-gpu asks for a label no node has, so it stays Pending: the scheduler never relaxes it.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: lab-ssd
+  namespace: lab-scheduling
+spec:
+  nodeSelector:
+    lab.example.com/disk: ssd
+  containers:
+    - name: pause
+      image: registry.k8s.io/pause:3.10
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: lab-gpu
+  namespace: lab-scheduling
+spec:
+  nodeSelector:
+    lab.example.com/gpu: "true"
+  containers:
+    - name: pause
+      image: registry.k8s.io/pause:3.10

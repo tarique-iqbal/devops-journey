@@ -1,0 +1,31 @@
+# Node affinity: nodeSelector with operators and preferences.
+#   required...: a hard rule, checked when the pod is scheduled. The node must have a zone
+#     label with one of these values (In; also NotIn, Exists, DoesNotExist, Gt, Lt). The
+#     control-plane node has no zone label, so it is out even if it weren't tainted.
+#   preferred...: a soft rule. Of the nodes that pass, those with disk=ssd score weight 80
+#     extra, so the pod lands on lab-k8s-worker unless that node is full.
+# IgnoredDuringExecution: changing a node's labels later doesn't move pods that are running.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: lab-affinity
+  namespace: lab-scheduling
+spec:
+  affinity:
+    nodeAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        nodeSelectorTerms:
+          - matchExpressions:
+              - key: lab.example.com/zone
+                operator: In
+                values: ["zone-a", "zone-b"]
+      preferredDuringSchedulingIgnoredDuringExecution:
+        - weight: 80
+          preference:
+            matchExpressions:
+              - key: lab.example.com/disk
+                operator: In
+                values: ["ssd"]
+  containers:
+    - name: pause
+      image: registry.k8s.io/pause:3.10

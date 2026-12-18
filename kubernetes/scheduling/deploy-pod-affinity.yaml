@@ -1,0 +1,48 @@
+# Pod affinity: place pods next to other pods. lab-cache runs one pod wherever it fits;
+# lab-app requires a node that already runs a pod labeled app=lab-cache (topologyKey hostname),
+# so both of its replicas follow the cache to that node, e.g. to keep traffic off the network.
+# If no cache pod exists, lab-app stays Pending.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lab-cache
+  namespace: lab-scheduling
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: lab-cache
+  template:
+    metadata:
+      labels:
+        app: lab-cache
+    spec:
+      containers:
+        - name: pause
+          image: registry.k8s.io/pause:3.10
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lab-app
+  namespace: lab-scheduling
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: lab-app
+  template:
+    metadata:
+      labels:
+        app: lab-app
+    spec:
+      affinity:
+        podAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - topologyKey: kubernetes.io/hostname
+              labelSelector:
+                matchLabels:
+                  app: lab-cache
+      containers:
+        - name: pause
+          image: registry.k8s.io/pause:3.10

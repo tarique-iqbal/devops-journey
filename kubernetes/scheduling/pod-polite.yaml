@@ -1,0 +1,16 @@
+# A high-priority pod that needs one slot while the filler holds both. Its class lab-high-no-preempt
+# has preemptionPolicy Never, so it waits: it stays Pending and evicts nobody, even though it
+# outranks the filler.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: lab-polite
+  namespace: lab-scheduling
+spec:
+  priorityClassName: lab-high-no-preempt
+  containers:
+    - name: pause
+      image: registry.k8s.io/pause:3.10
+      resources:
+        limits:
+          lab.example.com/slot: "1"

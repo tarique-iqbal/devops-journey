@@ -1,0 +1,57 @@
+# Taints repel, tolerations permit, affinity attracts. Step 6 taints lab-k8s-worker2 with
+# lab.example.com/dedicated=batch:NoSchedule (and Step 3 labeled it dedicated=batch).
+#   lab-plain has no toleration: its 4 pods can only go to lab-k8s-worker (the control-plane
+#     node has its own taint, node-role.kubernetes.io/control-plane:NoSchedule).
+#   lab-batch tolerates the taint AND requires the dedicated=batch label. The toleration alone
+#     would only allow worker2, not send the pods there; the affinity does that. Together they
+#     make a dedicated node: only batch pods may run there, and batch pods run only there.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lab-plain
+  namespace: lab-scheduling
+spec:
+  replicas: 4
+  selector:
+    matchLabels:
+      app: lab-plain
+  template:
+    metadata:
+      labels:
+        app: lab-plain
+    spec:
+      containers:
+        - name: pause
+          image: registry.k8s.io/pause:3.10
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lab-batch
+  namespace: lab-scheduling
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: lab-batch
+  template:
+    metadata:
+      labels:
+        app: lab-batch
+    spec:
+      tolerations:
+        - key: lab.example.com/dedicated
+          operator: Equal
+          value: batch
+          effect: NoSchedule
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: lab.example.com/dedicated
+                    operator: In
+                    values: ["batch"]
+      containers:
+        - name: pause
+          image: registry.k8s.io/pause:3.10
