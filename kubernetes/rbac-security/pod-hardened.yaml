@@ -1,0 +1,35 @@
+# The same pod, hardened. Every field below is what the "restricted" Pod Security Standard asks
+# for, plus a read-only root file system:
+#   runAsNonRoot/runAsUser   not uid 0; the kubelet refuses to start the container as root
+#   allowPrivilegeEscalation no setuid binaries gaining privileges (sets no_new_privs)
+#   capabilities drop ALL    none of root's split-up powers (NET_RAW, CHOWN, ...)
+#   seccompProfile           the runtime's default syscall filter
+#   readOnlyRootFilesystem   the image can't be changed; /tmp is a writable emptyDir instead
+# The namespace is not set here: Step 9 creates it in lab-rbac and Step 10 in lab-psa.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: lab-hardened
+spec:
+  terminationGracePeriodSeconds: 1
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 10001
+    runAsGroup: 10001
+    seccompProfile:
+      type: RuntimeDefault
+  containers:
+    - name: shell
+      image: busybox:1.37
+      command: ["sleep", "infinity"]
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop: ["ALL"]
+      volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+  volumes:
+    - name: tmp
+      emptyDir: {}

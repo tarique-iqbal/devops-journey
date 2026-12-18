@@ -1,0 +1,16 @@
+# A pod with no securityContext, as most images are run: busybox runs as root (uid 0), with
+# the runtime's default capabilities, a writable root file system, and privilege escalation
+# allowed. It still runs in a container, but a kernel or runtime bug, or a mounted host path,
+# is much more dangerous from here. Step 10 applies the same pod to lab-psa, where Pod Security
+# Admission refuses it.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: lab-default
+  namespace: lab-rbac
+spec:
+  terminationGracePeriodSeconds: 1
+  containers:
+    - name: shell
+      image: busybox:1.37
+      command: ["sleep", "infinity"]

@@ -1,0 +1,18 @@
+# A CertificateSigningRequest for the user lab-alice. Kubernetes has no User objects: a user
+# is whoever presents a credential the API server trusts. With a client certificate signed by
+# the cluster's CA, the certificate's CN is the user name and each O is a group. run.sh makes
+# the key and the request with openssl and fills in REQUEST_BASE64 below; the signer
+# kubernetes.io/kube-apiserver-client issues certificates for exactly this use, and
+# expirationSeconds keeps this one to an hour (certificates can't be revoked).
+apiVersion: certificates.k8s.io/v1
+kind: CertificateSigningRequest
+metadata:
+  name: lab-alice
+  labels:
+    lab: rbac-security
+spec:
+  request: REQUEST_BASE64
+  signerName: kubernetes.io/kube-apiserver-client
+  expirationSeconds: 3600
+  usages:
+    - client auth

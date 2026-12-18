@@ -1,0 +1,23 @@
+# Two namespaces, both labeled lab=rbac-security for cleanup (and for the admission policy's
+# binding in Step 11):
+#   lab-rbac   ServiceAccounts, Roles and bindings, and the pods that test them
+#   lab-psa    Pod Security Admission enforces the "restricted" standard here: pods that run
+#              as root, keep capabilities or allow privilege escalation are refused. warn and
+#              audit name the same level, so kubectl also prints the reasons as warnings.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: lab-rbac
+  labels:
+    lab: rbac-security
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: lab-psa
+  labels:
+    lab: rbac-security
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/enforce-version: latest
+    pod-security.kubernetes.io/warn: restricted
+    pod-security.kubernetes.io/audit: restricted

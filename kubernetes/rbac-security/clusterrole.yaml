@@ -1,0 +1,29 @@
+# Cluster-scoped objects such as nodes aren't in any namespace, so only a ClusterRole can name
+# them and only a ClusterRoleBinding can grant them. Both are labeled lab=rbac-security for
+# cleanup. (A ClusterRole bound with a RoleBinding grants its rules in that one namespace only:
+# the usual way to reuse built-in roles such as view and edit, Step 7.)
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: lab-node-reader
+  labels:
+    lab: rbac-security
+rules:
+  - apiGroups: [""]
+    resources: ["nodes"]
+    verbs: ["get", "list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: lab-reader-nodes
+  labels:
+    lab: rbac-security
+subjects:
+  - kind: ServiceAccount
+    name: lab-reader
+    namespace: lab-rbac
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: lab-node-reader

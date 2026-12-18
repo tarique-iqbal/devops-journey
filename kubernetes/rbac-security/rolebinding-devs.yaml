@@ -1,0 +1,16 @@
+# Gives the group lab-devs (from the O= field of the client certificate in Step 7) the
+# built-in ClusterRole view, in lab-rbac only. view reads most objects but not Secrets, since
+# reading a Secret is often as good as having its credentials.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: lab-devs-view
+  namespace: lab-rbac
+subjects:
+  - kind: Group
+    name: lab-devs
+    apiGroup: rbac.authorization.k8s.io
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: view

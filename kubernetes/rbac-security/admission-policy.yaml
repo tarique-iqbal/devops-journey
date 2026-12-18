@@ -1,0 +1,38 @@
+# A ValidatingAdmissionPolicy (GA since Kubernetes 1.30): a rule written in CEL that the API
+# server itself checks on every matching request, without a webhook to run. This one requires
+# every Deployment to name an owner label and to ask for at most 5 replicas. The binding
+# decides where it applies (namespaces labeled lab=rbac-security) and what a violation does
+# (Deny; Warn and Audit also exist). Both are cluster-scoped and labeled for cleanup.
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: lab-deployment-rules
+  labels:
+    lab: rbac-security
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups: ["apps"]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["deployments"]
+  validations:
+    - expression: "has(object.metadata.labels) && 'owner' in object.metadata.labels"
+      message: "Deployments need an 'owner' label"
+    - expression: "!has(object.spec.replicas) || object.spec.replicas <= 5"
+      messageExpression: "'at most 5 replicas allowed, got ' + string(object.spec.replicas)"
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: lab-deployment-rules
+  labels:
+    lab: rbac-security
+spec:
+  policyName: lab-deployment-rules
+  validationActions: ["Deny"]
+  matchResources:
+    namespaceSelector:
+      matchLabels:
+        lab: rbac-security

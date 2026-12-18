@@ -1,0 +1,64 @@
+# Three Deployments to test the admission policy against, applied one at a time by run.sh:
+#   lab-no-owner   no owner label: denied
+#   lab-too-big    owner label, 10 replicas: denied
+#   lab-ok         owner label, 1 replica: allowed
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lab-no-owner
+  namespace: lab-rbac
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: lab-no-owner
+  template:
+    metadata:
+      labels:
+        app: lab-no-owner
+    spec:
+      containers:
+        - name: pause
+          image: registry.k8s.io/pause:3.10
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lab-too-big
+  namespace: lab-rbac
+  labels:
+    owner: team-a
+spec:
+  replicas: 10
+  selector:
+    matchLabels:
+      app: lab-too-big
+  template:
+    metadata:
+      labels:
+        app: lab-too-big
+    spec:
+      containers:
+        - name: pause
+          image: registry.k8s.io/pause:3.10
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lab-ok
+  namespace: lab-rbac
+  labels:
+    owner: team-a
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: lab-ok
+  template:
+    metadata:
+      labels:
+        app: lab-ok
+    spec:
+      containers:
+        - name: pause
+          image: registry.k8s.io/pause:3.10
