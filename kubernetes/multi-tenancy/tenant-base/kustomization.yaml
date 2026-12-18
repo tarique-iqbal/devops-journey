@@ -1,0 +1,16 @@
+# What every tenant gets: a namespace with Pod Security labels, a ResourceQuota, a LimitRange,
+# a RoleBinding for the team's group and a NetworkPolicy that isolates the namespace. One base,
+# one small overlay per team (tenants/team-a, tenants/team-b): the platform team changes the
+# base once and every tenant follows. kubectl has kustomize built in: kubectl apply -k <dir>.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+labels:
+  - pairs:
+      lab: multi-tenancy
+    includeSelectors: false
+resources:
+  - namespace.yaml
+  - resourcequota.yaml
+  - limitrange.yaml
+  - rolebinding.yaml
+  - networkpolicy.yaml

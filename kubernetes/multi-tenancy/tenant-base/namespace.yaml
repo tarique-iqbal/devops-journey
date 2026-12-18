@@ -1,0 +1,9 @@
+# The tenant's namespace; each overlay replaces the name. Pod Security enforces "baseline":
+# no privileged containers, host namespaces or host paths, so one tenant's pod can't take
+# over the node all tenants share (lab 18 covers the levels).
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: TENANT
+  labels:
+    pod-security.kubernetes.io/enforce: baseline

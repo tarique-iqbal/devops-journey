@@ -1,0 +1,12 @@
+# A client pod for the network tests (busybox has wget). It states no resources, so it gets
+# the LimitRange defaults.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: lab-client
+spec:
+  terminationGracePeriodSeconds: 1
+  containers:
+    - name: shell
+      image: busybox:1.37
+      command: ["sleep", "infinity"]

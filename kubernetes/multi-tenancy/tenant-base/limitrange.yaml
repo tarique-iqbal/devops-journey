@@ -1,0 +1,21 @@
+# Per-container defaults and bounds, applied by the LimitRanger admission plugin:
+#   defaultRequest / default   set on containers that state no requests / limits
+#   max                        a container asking for more is refused
+# Without the defaults, a pod with no resources would be refused by the quota, since the
+# quota needs a value to count.
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: lab-tenant-limits
+spec:
+  limits:
+    - type: Container
+      defaultRequest:
+        cpu: 100m
+        memory: 64Mi
+      default:
+        cpu: 200m
+        memory: 128Mi
+      max:
+        cpu: 500m
+        memory: 512Mi

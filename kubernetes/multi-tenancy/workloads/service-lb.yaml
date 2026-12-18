@@ -1,0 +1,14 @@
+# A LoadBalancer Service for the tenant's app. The quota allows 0, so it is refused: on a
+# cloud each one is a paid load balancer, which the platform team wants to hand out itself.
+apiVersion: v1
+kind: Service
+metadata:
+  name: lab-web-lb
+spec:
+  type: LoadBalancer
+  selector:
+    app: lab-web
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

@@ -1,0 +1,24 @@
+# The tenant's budget. The quota admission plugin adds up what the namespace already uses and
+# refuses any request that would go over (403 "exceeded quota"), at creation time, before
+# anything is scheduled. Compute quotas (requests.*, limits.*) also mean every new pod must
+# state requests and limits; the LimitRange fills them in when a pod doesn't.
+#   requests.cpu 1 / memory 1Gi    what the scheduler reserves for the tenant's pods in total
+#   limits.cpu 2 / memory 2Gi      the most they may burst to in total
+#   pods 6, services 3, PVCs 2     object counts
+#   services.loadbalancers 0       no LoadBalancers (each costs money on a cloud)
+#   services.nodeports 0           no ports opened on every node
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: lab-tenant-quota
+spec:
+  hard:
+    requests.cpu: "1"
+    requests.memory: 1Gi
+    limits.cpu: "2"
+    limits.memory: 2Gi
+    pods: "6"
+    services: "3"
+    persistentvolumeclaims: "2"
+    services.loadbalancers: "0"
+    services.nodeports: "0"

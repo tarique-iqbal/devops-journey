@@ -1,0 +1,13 @@
+# A privileged pod: it would see all the node's devices and could take over the node, which
+# every tenant shares. The namespace's Pod Security level, baseline, refuses it.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: lab-privileged
+spec:
+  containers:
+    - name: shell
+      image: busybox:1.37
+      command: ["sleep", "infinity"]
+      securityContext:
+        privileged: true

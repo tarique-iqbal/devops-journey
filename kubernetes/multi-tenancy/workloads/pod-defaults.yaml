@@ -1,0 +1,11 @@
+# A pod that states no requests or limits. The LimitRange fills in its defaults (100m/64Mi
+# requested, 200m/128Mi limit) at admission, which is also what lets the quota count it.
+# No namespace: run.sh applies it as a team member into their namespace.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: lab-defaults
+spec:
+  containers:
+    - name: pause
+      image: registry.k8s.io/pause:3.10

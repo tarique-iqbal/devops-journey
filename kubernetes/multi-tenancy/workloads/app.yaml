@@ -1,0 +1,41 @@
+# The tenant's app: nginx, 3 replicas of 300m CPU requested each (900m of the quota's 1 CPU),
+# and a ClusterIP Service. Step 6 scales it to 4, which the quota refuses for the 4th pod.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lab-web
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: lab-web
+  template:
+    metadata:
+      labels:
+        app: lab-web
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:1.27-alpine
+          ports:
+            - name: http
+              containerPort: 80
+          resources:
+            requests:
+              cpu: 300m
+              memory: 64Mi
+            limits:
+              cpu: 400m
+              memory: 128Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: lab-web
+spec:
+  selector:
+    app: lab-web
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

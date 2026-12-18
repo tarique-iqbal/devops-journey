@@ -1,0 +1,16 @@
+# One more pod, within the LimitRange (400m) but not within what is left of the quota once
+# lab-web runs 3 replicas (100m): the API server refuses it with "exceeded quota". A bare pod
+# fails at once; a Deployment's extra pods fail inside its ReplicaSet (Step 6).
+apiVersion: v1
+kind: Pod
+metadata:
+  name: lab-extra
+spec:
+  containers:
+    - name: pause
+      image: registry.k8s.io/pause:3.10
+      resources:
+        requests:
+          cpu: 400m
+        limits:
+          cpu: 500m

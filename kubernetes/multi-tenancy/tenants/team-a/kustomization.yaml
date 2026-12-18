@@ -1,0 +1,27 @@
+# Tenant team-a: the base, in namespace lab-team-a, for the group lab-team-a. The namespace
+# field puts every namespaced object into lab-team-a; the patches rename the Namespace object
+# itself and set the RoleBinding's group. 'kubectl kustomize tenants/team-a' prints the result.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: lab-team-a
+resources:
+  - ../../tenant-base
+labels:
+  - pairs:
+      tenant: team-a
+    includeSelectors: false
+patches:
+  - target:
+      kind: Namespace
+      name: TENANT
+    patch: |-
+      - op: replace
+        path: /metadata/name
+        value: lab-team-a
+  - target:
+      kind: RoleBinding
+      name: lab-tenant-edit
+    patch: |-
+      - op: replace
+        path: /subjects/0/name
+        value: lab-team-a
