@@ -1,0 +1,15 @@
+# A client that sends requests to lab-web while lab-k8s-worker2 is drained, to measure
+# whether the app stays up. It is pinned to lab-k8s-worker, so the drain doesn't evict it.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: lab-client
+  namespace: lab-ops
+spec:
+  nodeSelector:
+    kubernetes.io/hostname: lab-k8s-worker
+  terminationGracePeriodSeconds: 1
+  containers:
+    - name: shell
+      image: busybox:1.37
+      command: ["sleep", "infinity"]

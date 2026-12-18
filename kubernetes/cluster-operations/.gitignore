@@ -1,0 +1,3 @@
+# The etcd snapshot and the restored data directory, made by run.sh and deleted by cleanup.
+# A snapshot holds every Secret of the cluster in plain text: never commit one.
+backup/

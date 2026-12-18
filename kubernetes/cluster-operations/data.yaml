@@ -1,0 +1,19 @@
+# Two objects to find in etcd and to lose and recover in the backup steps. The Secret's value
+# is made up; Step 7 shows that etcd stores it in plain text, since kind doesn't configure
+# encryption at rest.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: lab-precious
+  namespace: lab-ops
+data:
+  note: this ConfigMap is deleted in Step 9 and found again in the backup in Step 10
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: lab-db-password
+  namespace: lab-ops
+type: Opaque
+stringData:
+  password: lab-not-a-real-password

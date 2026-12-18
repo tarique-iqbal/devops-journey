@@ -1,0 +1,41 @@
+# A budget that can never be met by a drain: 2 replicas and minAvailable 2 leave 0 allowed
+# disruptions, so every eviction is refused and the drain waits until it times out. A common
+# mistake (often minAvailable: 100% or a single replica with minAvailable 1) that blocks node
+# maintenance and cluster upgrades.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lab-strict
+  namespace: lab-ops
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: lab-strict
+  template:
+    metadata:
+      labels:
+        app: lab-strict
+    spec:
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+          nodeTaintsPolicy: Honor
+          labelSelector:
+            matchLabels:
+              app: lab-strict
+      containers:
+        - name: pause
+          image: registry.k8s.io/pause:3.10
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: lab-strict
+  namespace: lab-ops
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app: lab-strict

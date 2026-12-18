@@ -1,0 +1,7 @@
+# The lab's namespace.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: lab-ops
+  labels:
+    lab: cluster-operations

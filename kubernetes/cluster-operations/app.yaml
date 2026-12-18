@@ -1,0 +1,67 @@
+# The app to keep up during maintenance: a Service in front of 4 nginx pods spread evenly
+# over the workers (the control-plane node doesn't count, nodeTaintsPolicy Honor), with a
+# readiness probe so "available" means serving. The PodDisruptionBudget allows at most 1 of
+# them to be voluntarily disrupted at a time: a drain evicts one, waits until its replacement
+# is Ready elsewhere, then evicts the next.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lab-web
+  namespace: lab-ops
+spec:
+  replicas: 4
+  selector:
+    matchLabels:
+      app: lab-web
+  template:
+    metadata:
+      labels:
+        app: lab-web
+    spec:
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          nodeTaintsPolicy: Honor
+          labelSelector:
+            matchLabels:
+              app: lab-web
+      containers:
+        - name: nginx
+          image: nginx:1.27-alpine
+          ports:
+            - name: http
+              containerPort: 80
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            periodSeconds: 2
+          resources:
+            requests:
+              cpu: 20m
+              memory: 16Mi
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: lab-web
+  namespace: lab-ops
+spec:
+  maxUnavailable: 1
+  selector:
+    matchLabels:
+      app: lab-web
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: lab-web
+  namespace: lab-ops
+spec:
+  selector:
+    app: lab-web
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
