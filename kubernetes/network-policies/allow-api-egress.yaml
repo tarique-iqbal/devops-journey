@@ -1,0 +1,23 @@
+# The other end of allow-api-to-valkey.yaml. With egress denied by default, a connection needs
+# two permissions: egress from the client (here) and ingress to the server (there). Policies
+# never assume one from the other.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: lab-allow-api-egress
+  namespace: lab-microservices
+  labels:
+    lab: network-policies
+spec:
+  podSelector:
+    matchLabels:
+      app: lab-api
+  policyTypes: ["Egress"]
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              app: lab-valkey
+      ports:
+        - port: 6379
+          protocol: TCP

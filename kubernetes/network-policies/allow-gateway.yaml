@@ -1,0 +1,28 @@
+# Let the Gateway's Envoy proxy reach the frontend and the API. Envoy runs in
+# lab-envoy-gateway, so the source is chosen by namespace: kubernetes.io/metadata.name is a
+# label the API server sets on every namespace. Envoy connects to the pod IPs (it reads the
+# EndpointSlices itself), so the port is the pod's port, named http on both. Tighter: add a
+# podSelector for the proxy's labels in the same "from" item, so the Envoy Gateway controller
+# in that namespace is left out.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: lab-allow-gateway
+  namespace: lab-microservices
+  labels:
+    lab: network-policies
+spec:
+  podSelector:
+    matchExpressions:
+      - key: app
+        operator: In
+        values: ["lab-frontend", "lab-api"]
+  policyTypes: ["Ingress"]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: lab-envoy-gateway
+      ports:
+        - port: http
+          protocol: TCP

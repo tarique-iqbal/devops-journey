@@ -1,0 +1,48 @@
+# Three busybox pods to test connections from (busybox has wget and nc):
+#   lab-intruder  in lab-netpol, another team's namespace: should reach nothing in the app
+#   lab-monitor   in lab-netpol, labeled role=monitor: allowed to scrape the frontend (Step 8)
+#   lab-probe     inside lab-microservices, but not part of the app: being in the same
+#                 namespace must not be enough either
+apiVersion: v1
+kind: Pod
+metadata:
+  name: lab-intruder
+  namespace: lab-netpol
+  labels:
+    app: lab-intruder
+spec:
+  terminationGracePeriodSeconds: 1
+  containers:
+    - name: shell
+      image: busybox:1.37
+      command: ["sleep", "infinity"]
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: lab-monitor
+  namespace: lab-netpol
+  labels:
+    app: lab-monitor
+    role: monitor
+spec:
+  terminationGracePeriodSeconds: 1
+  containers:
+    - name: shell
+      image: busybox:1.37
+      command: ["sleep", "infinity"]
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: lab-probe
+  namespace: lab-microservices
+  labels:
+    app: lab-probe
+    lab: network-policies
+spec:
+  terminationGracePeriodSeconds: 1
+  containers:
+    - name: shell
+      image: busybox:1.37
+      command: ["sleep", "infinity"]

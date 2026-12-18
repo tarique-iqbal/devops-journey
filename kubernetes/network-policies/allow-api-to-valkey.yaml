@@ -1,0 +1,24 @@
+# Let only the API reach the database: pods labeled app=lab-valkey accept connections on 6379
+# from pods labeled app=lab-api in the same namespace (a podSelector without a
+# namespaceSelector means "in this policy's namespace"). Nothing else may connect to Valkey,
+# whatever namespace it is in.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: lab-allow-api-to-valkey
+  namespace: lab-microservices
+  labels:
+    lab: network-policies
+spec:
+  podSelector:
+    matchLabels:
+      app: lab-valkey
+  policyTypes: ["Ingress"]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: lab-api
+      ports:
+        - port: 6379
+          protocol: TCP

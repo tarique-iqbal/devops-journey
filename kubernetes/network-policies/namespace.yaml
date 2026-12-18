@@ -1,0 +1,9 @@
+# The lab's own namespace, for test pods outside the app. The app itself lives in lab 15's
+# namespace lab-microservices; the policies this lab adds there carry the label
+# lab=network-policies, so cleanup can remove exactly them and leave the app as it was.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: lab-netpol
+  labels:
+    lab: network-policies

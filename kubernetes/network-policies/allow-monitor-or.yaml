@@ -1,0 +1,27 @@
+# The classic mistake: the same two selectors as allow-monitor-and.yaml, but as two list items
+# (note the second dash). Separate items are OR: any pod in lab-netpol, OR any pod labeled
+# role=monitor in lab-microservices. Now lab-intruder reaches the frontend too. Same name as
+# the AND version, so applying this file replaces it.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: lab-allow-monitor
+  namespace: lab-microservices
+  labels:
+    lab: network-policies
+spec:
+  podSelector:
+    matchLabels:
+      app: lab-frontend
+  policyTypes: ["Ingress"]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: lab-netpol
+        - podSelector:
+            matchLabels:
+              role: monitor
+      ports:
+        - port: http
+          protocol: TCP

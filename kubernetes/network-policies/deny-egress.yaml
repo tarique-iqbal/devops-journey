@@ -1,0 +1,14 @@
+# Default deny for outgoing traffic from every pod in the namespace. Now a pod may only open
+# connections some egress rule allows, which also stops a compromised pod from calling out to
+# the internet or scanning the cluster. DNS is outgoing traffic too, so names stop resolving
+# until allow-dns.yaml is applied.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: lab-deny-egress
+  namespace: lab-microservices
+  labels:
+    lab: network-policies
+spec:
+  podSelector: {}
+  policyTypes: ["Egress"]
