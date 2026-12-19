@@ -1,0 +1,2 @@
+# The lab's own Helm home (config, cache, data) and the pulled chart
+.helm/

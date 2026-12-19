@@ -1,0 +1,14 @@
+# Values for the release lab-podinfo-green (Step 6). Only what differs from the chart's
+# defaults goes here; everything else comes from the chart's own values.yaml.
+replicaCount: 2
+
+ui:
+  color: "#17694f"
+  message: Installed from the classic repository with a values file
+
+resources:
+  requests:
+    cpu: 10m
+    memory: 32Mi
+  limits:
+    memory: 128Mi
