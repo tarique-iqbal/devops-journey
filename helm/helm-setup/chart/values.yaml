@@ -1,0 +1,9 @@
+# Default values. Override them with --set key=value or -f my-values.yaml.
+
+# The text the page shows.
+message: Hello from Helm
+
+# How many nginx pods to run.
+replicas: 1
+
+image: nginx:1.27-alpine

@@ -1,0 +1,8 @@
+apiVersion: v2
+name: lab-hello
+description: A tiny chart for the helm-setup lab, an nginx page whose text comes from a value
+type: application
+# The chart's own version: bump it whenever the chart changes.
+version: 0.1.0
+# The version of the app the chart deploys (nginx here). Informational only.
+appVersion: "1.27"

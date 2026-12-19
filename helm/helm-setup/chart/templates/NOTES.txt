@@ -1,0 +1,4 @@
+{{ .Release.Name }} is installed in the namespace {{ .Release.Namespace }} (revision {{ .Release.Revision }}).
+
+See the page from inside the cluster:
+  kubectl --context kind-lab-k8s -n {{ .Release.Namespace }} exec deploy/{{ .Release.Name }} -- wget -qO- http://{{ .Release.Name }}
