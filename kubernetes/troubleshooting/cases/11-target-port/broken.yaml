@@ -1,0 +1,44 @@
+# Case 11, applied by './run.sh break 11'.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lab-c11-web
+  namespace: lab-troubleshoot
+  labels:
+    lab: troubleshooting
+    case: "11"
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: lab-c11-web
+  template:
+    metadata:
+      labels:
+        app: lab-c11-web
+    spec:
+      containers:
+        - name: web
+          image: nginx:1.27-alpine
+          ports:
+            - name: http
+              containerPort: 80
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: lab-c11-web
+  namespace: lab-troubleshoot
+  labels:
+    lab: troubleshooting
+    case: "11"
+spec:
+  selector:
+    app: lab-c11-web
+  ports:
+    - port: 80
+      targetPort: 8080

@@ -1,0 +1,23 @@
+# Case 5, applied by './run.sh break 5', which then deletes the namespace. The finalizer
+# lab.example.com/cleanup is made up: no controller will ever remove it, like the finalizer of an
+# operator that was uninstalled before its objects were deleted.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: lab-troubleshoot-old
+  labels:
+    lab: troubleshooting
+    case: "05"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: lab-c05-lock
+  namespace: lab-troubleshoot-old
+  labels:
+    lab: troubleshooting
+    case: "05"
+  finalizers:
+    - lab.example.com/cleanup
+data:
+  owner: an operator that is no longer installed

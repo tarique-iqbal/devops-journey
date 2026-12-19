@@ -1,0 +1,14 @@
+# A pod with nothing to debug with: the pause image has no shell and no tools, like the
+# distroless images many apps ship in. Step 3 attaches an ephemeral debug container to it.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: lab-quiet
+  namespace: lab-troubleshoot
+  labels:
+    lab: troubleshooting
+    app: lab-quiet
+spec:
+  containers:
+    - name: app
+      image: registry.k8s.io/pause:3.10

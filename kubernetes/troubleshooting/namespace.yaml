@@ -1,0 +1,9 @@
+# The lab's main namespace. Every case adds its objects here, except case 5 (lab-troubleshoot-old),
+# case 9 (lab-troubleshoot-quota) and case 13 (part of it in lab-troubleshoot-other). Cleanup
+# deletes every namespace labeled lab=troubleshooting.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: lab-troubleshoot
+  labels:
+    lab: troubleshooting

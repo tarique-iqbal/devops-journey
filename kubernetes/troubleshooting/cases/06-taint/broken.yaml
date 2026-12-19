@@ -1,0 +1,28 @@
+# Case 6, applied by './run.sh break 6'. An agent that must run on the control-plane node.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lab-c06-agent
+  namespace: lab-troubleshoot
+  labels:
+    lab: troubleshooting
+    case: "06"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: lab-c06-agent
+  template:
+    metadata:
+      labels:
+        app: lab-c06-agent
+    spec:
+      nodeSelector:
+        node-role.kubernetes.io/control-plane: ""
+      tolerations:
+        - key: node-role.kubernetes.io/controlplane
+          operator: Exists
+          effect: NoSchedule
+      containers:
+        - name: agent
+          image: registry.k8s.io/pause:3.10

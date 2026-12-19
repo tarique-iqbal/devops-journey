@@ -1,0 +1,40 @@
+# Case 14, applied by './run.sh break 14' before it breaks something outside the namespace.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lab-c14-web
+  namespace: lab-troubleshoot
+  labels:
+    lab: troubleshooting
+    case: "14"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: lab-c14-web
+  template:
+    metadata:
+      labels:
+        app: lab-c14-web
+    spec:
+      containers:
+        - name: web
+          image: nginx:1.27-alpine
+          ports:
+            - name: http
+              containerPort: 80
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: lab-c14-web
+  namespace: lab-troubleshoot
+  labels:
+    lab: troubleshooting
+    case: "14"
+spec:
+  selector:
+    app: lab-c14-web
+  ports:
+    - port: 80
+      targetPort: http

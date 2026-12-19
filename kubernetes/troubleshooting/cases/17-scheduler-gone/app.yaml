@@ -1,0 +1,22 @@
+# Case 17, applied by './run.sh break 17' after it breaks something outside the namespace.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lab-c17-web
+  namespace: lab-troubleshoot
+  labels:
+    lab: troubleshooting
+    case: "17"
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: lab-c17-web
+  template:
+    metadata:
+      labels:
+        app: lab-c17-web
+    spec:
+      containers:
+        - name: web
+          image: nginx:1.27-alpine

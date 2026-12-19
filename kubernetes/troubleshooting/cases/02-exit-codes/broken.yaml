@@ -1,0 +1,78 @@
+# Case 2, applied by './run.sh break 2'.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: lab-c02-scripts
+  namespace: lab-troubleshoot
+  labels:
+    lab: troubleshooting
+    case: "02"
+data:
+  report.sh: |
+    #!/bin/sh
+    set -e
+    echo "building the report"
+    date -u +%Y-%m-%dT%H:%M:%SZ > /tmp/report.txt
+    jq -n --arg time "$(cat /tmp/report.txt)" '{report: "daily", time: $time}'
+    sleep 3600
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lab-c02-report
+  namespace: lab-troubleshoot
+  labels:
+    lab: troubleshooting
+    case: "02"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: lab-c02-report
+  template:
+    metadata:
+      labels:
+        app: lab-c02-report
+    spec:
+      terminationGracePeriodSeconds: 1
+      containers:
+        - name: report
+          image: busybox:1.37
+          command: ["sh", "-c", "/scripts/report.sh"]
+          volumeMounts:
+            - name: scripts
+              mountPath: /scripts
+      volumes:
+        - name: scripts
+          configMap:
+            name: lab-c02-scripts
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lab-c02-worker
+  namespace: lab-troubleshoot
+  labels:
+    lab: troubleshooting
+    case: "02"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: lab-c02-worker
+  template:
+    metadata:
+      labels:
+        app: lab-c02-worker
+    spec:
+      terminationGracePeriodSeconds: 10
+      containers:
+        - name: worker
+          image: busybox:1.37
+          command: ["sh", "-c", "echo working; touch /tmp/heathy; while true; do sleep 1; done"]
+          livenessProbe:
+            exec:
+              command: ["test", "-f", "/tmp/healthy"]
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            failureThreshold: 2

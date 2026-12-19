@@ -1,0 +1,43 @@
+# Case 9, applied by './run.sh break 9'. Its own namespace, so the quota touches no other case.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: lab-troubleshoot-quota
+  labels:
+    lab: troubleshooting
+    case: "09"
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: lab-c09-quota
+  namespace: lab-troubleshoot-quota
+  labels:
+    lab: troubleshooting
+    case: "09"
+spec:
+  hard:
+    requests.memory: 512Mi
+    limits.memory: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lab-c09-api
+  namespace: lab-troubleshoot-quota
+  labels:
+    lab: troubleshooting
+    case: "09"
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: lab-c09-api
+  template:
+    metadata:
+      labels:
+        app: lab-c09-api
+    spec:
+      containers:
+        - name: api
+          image: nginx:1.27-alpine

@@ -1,0 +1,41 @@
+# Case 16, applied by './run.sh break 16' before it breaks something outside the namespace.
+# The tolerations shorten how long the pods stay on an unreachable or not-ready node from the
+# default 300 s to 30 s, so the case doesn't take five minutes.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lab-c16-web
+  namespace: lab-troubleshoot
+  labels:
+    lab: troubleshooting
+    case: "16"
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: lab-c16-web
+  template:
+    metadata:
+      labels:
+        app: lab-c16-web
+    spec:
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          nodeTaintsPolicy: Honor
+          labelSelector:
+            matchLabels:
+              app: lab-c16-web
+      tolerations:
+        - key: node.kubernetes.io/unreachable
+          operator: Exists
+          effect: NoExecute
+          tolerationSeconds: 30
+        - key: node.kubernetes.io/not-ready
+          operator: Exists
+          effect: NoExecute
+          tolerationSeconds: 30
+      containers:
+        - name: web
+          image: nginx:1.27-alpine

@@ -1,0 +1,47 @@
+# Case 1, fixed: the Deployment asked for the key 'colour', the ConfigMap has 'color'.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: lab-c01-settings
+  namespace: lab-troubleshoot
+  labels:
+    lab: troubleshooting
+    case: "01"
+data:
+  greeting: hello
+  color: teal
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lab-c01-app
+  namespace: lab-troubleshoot
+  labels:
+    lab: troubleshooting
+    case: "01"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: lab-c01-app
+  template:
+    metadata:
+      labels:
+        app: lab-c01-app
+    spec:
+      terminationGracePeriodSeconds: 1
+      containers:
+        - name: app
+          image: busybox:1.37
+          command: ["sh", "-c", "echo \"$GREETING, the color is $COLOR\"; sleep infinity"]
+          env:
+            - name: GREETING
+              valueFrom:
+                configMapKeyRef:
+                  name: lab-c01-settings
+                  key: greeting
+            - name: COLOR
+              valueFrom:
+                configMapKeyRef:
+                  name: lab-c01-settings
+                  key: color

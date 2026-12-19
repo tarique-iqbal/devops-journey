@@ -1,0 +1,44 @@
+# Case 10, fixed: the Service selected app=lab-c10-www, which no pod has, so it had no endpoints.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lab-c10-web
+  namespace: lab-troubleshoot
+  labels:
+    lab: troubleshooting
+    case: "10"
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: lab-c10-web
+  template:
+    metadata:
+      labels:
+        app: lab-c10-web
+    spec:
+      containers:
+        - name: web
+          image: nginx:1.27-alpine
+          ports:
+            - name: http
+              containerPort: 80
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: lab-c10-web
+  namespace: lab-troubleshoot
+  labels:
+    lab: troubleshooting
+    case: "10"
+spec:
+  selector:
+    app: lab-c10-web
+  ports:
+    - port: 80
+      targetPort: http

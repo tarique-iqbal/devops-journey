@@ -1,0 +1,81 @@
+# Case 3, fixed: runAsNonRoot refuses images that run as root (nginx does), so the pod names a
+# user (101, nginx's own); fsGroup makes the volumes writable for it. A read-only root file
+# system needs a writable emptyDir wherever the app writes: nginx's cache, its PID file in /run,
+# and /tmp. (nginx listens on 8080: a non-root process without capabilities can't bind port 80.)
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: lab-c03-nginx
+  namespace: lab-troubleshoot
+  labels:
+    lab: troubleshooting
+    case: "03"
+data:
+  default.conf: |
+    server {
+        listen 8080;
+        location / {
+            root /usr/share/nginx/html;
+        }
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lab-c03-web
+  namespace: lab-troubleshoot
+  labels:
+    lab: troubleshooting
+    case: "03"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: lab-c03-web
+  template:
+    metadata:
+      labels:
+        app: lab-c03-web
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 101
+        runAsGroup: 101
+        fsGroup: 101
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: nginx
+          image: nginx:1.27-alpine
+          ports:
+            - name: http
+              containerPort: 8080
+          securityContext:
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+          volumeMounts:
+            - name: conf
+              mountPath: /etc/nginx/conf.d
+              readOnly: true
+            - name: cache
+              mountPath: /var/cache/nginx
+            - name: run
+              mountPath: /run
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: cache
+          emptyDir: {}
+        - name: run
+          emptyDir: {}
+        - name: tmp
+          emptyDir: {}
+        - name: conf
+          configMap:
+            name: lab-c03-nginx

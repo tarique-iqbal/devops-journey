@@ -1,0 +1,84 @@
+# Case 15, applied by './run.sh break 15'. A reporter that lists the namespace's pods through
+# the API with its ServiceAccount token.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: lab-c15-reporter
+  namespace: lab-troubleshoot
+  labels:
+    lab: troubleshooting
+    case: "15"
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: lab-c15-pod-reader
+  namespace: lab-troubleshoot
+  labels:
+    lab: troubleshooting
+    case: "15"
+rules:
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: lab-c15-pod-reader
+  namespace: lab-troubleshoot
+  labels:
+    lab: troubleshooting
+    case: "15"
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: lab-c15-pod-reader
+subjects:
+  - kind: ServiceAccount
+    name: lab-c15-report
+    namespace: lab-troubleshoot
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lab-c15-reporter
+  namespace: lab-troubleshoot
+  labels:
+    lab: troubleshooting
+    case: "15"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: lab-c15-reporter
+  template:
+    metadata:
+      labels:
+        app: lab-c15-reporter
+    spec:
+      serviceAccountName: lab-c15-reporter
+      terminationGracePeriodSeconds: 1
+      containers:
+        - name: reporter
+          image: curlimages/curl:8.24.0
+          command:
+            - sh
+            - -c
+            - |
+              SA=/var/run/secrets/kubernetes.io/serviceaccount
+              while true; do
+                code=$(curl -s -o /tmp/answer -w '%{http_code}' --cacert "$SA/ca.crt" \
+                  -H "Authorization: Bearer $(cat "$SA/token")" \
+                  "https://kubernetes.default.svc/api/v1/namespaces/$(cat "$SA/namespace")/pods")
+                if [ "$code" = 200 ]; then
+                  echo "$(date) report ok: $(grep -o '"nodeName"' /tmp/answer | wc -l) pods"; touch /tmp/ok
+                else
+                  echo "$(date) HTTP $code: $(grep '"message"' /tmp/answer)"; rm -f /tmp/ok
+                fi
+                sleep 10
+              done
+          readinessProbe:
+            exec:
+              command: ["test", "-f", "/tmp/ok"]
+            periodSeconds: 5

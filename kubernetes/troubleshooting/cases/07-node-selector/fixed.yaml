@@ -1,0 +1,23 @@
+# Case 7, fixed: the pods were pinned to lab-k8s-worker3, a node that doesn't exist (one that was
+# removed, in real life). Pin to a label that describes what the pod needs, or don't pin at all.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lab-c07-web
+  namespace: lab-troubleshoot
+  labels:
+    lab: troubleshooting
+    case: "07"
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: lab-c07-web
+  template:
+    metadata:
+      labels:
+        app: lab-c07-web
+    spec:
+      containers:
+        - name: web
+          image: nginx:1.27-alpine

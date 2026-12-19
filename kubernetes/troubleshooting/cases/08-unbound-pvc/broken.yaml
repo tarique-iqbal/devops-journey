@@ -1,0 +1,48 @@
+# Case 8, applied by './run.sh break 8'.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: lab-c08-data
+  namespace: lab-troubleshoot
+  labels:
+    lab: troubleshooting
+    case: "08"
+spec:
+  storageClassName: fast-ssd
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 100Mi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lab-c08-db
+  namespace: lab-troubleshoot
+  labels:
+    lab: troubleshooting
+    case: "08"
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: lab-c08-db
+  template:
+    metadata:
+      labels:
+        app: lab-c08-db
+    spec:
+      terminationGracePeriodSeconds: 1
+      containers:
+        - name: db
+          image: busybox:1.37
+          command: ["sh", "-c", "date >> /data/starts; cat /data/starts; sleep infinity"]
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: lab-c08-data
