@@ -1,0 +1,8 @@
+# Refused by the API server: spec.title is required.
+apiVersion: lab.example.com/v1alpha1
+kind: Website
+metadata:
+  name: lab-no-title
+  namespace: lab-operators
+spec:
+  message: A page without a title.

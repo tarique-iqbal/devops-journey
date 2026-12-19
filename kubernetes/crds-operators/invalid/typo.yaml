@@ -1,0 +1,9 @@
+# Refused by the API server: spec.colour is not in the schema (kubectl's strict field validation refuses it).
+apiVersion: lab.example.com/v1alpha1
+kind: Website
+metadata:
+  name: lab-typo
+  namespace: lab-operators
+spec:
+  title: Typo
+  colour: teal

@@ -1,0 +1,21 @@
+# The lab's namespace, and a shell to send requests to the websites from.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: lab-operators
+  labels:
+    lab: crds-operators
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: lab-client
+  namespace: lab-operators
+  labels:
+    app: lab-client
+spec:
+  terminationGracePeriodSeconds: 1
+  containers:
+    - name: client
+      image: busybox:1.37
+      command: ["sleep", "infinity"]

@@ -1,0 +1,9 @@
+# Refused by the API server: spec.replicas is above the maximum of 5.
+apiVersion: lab.example.com/v1alpha1
+kind: Website
+metadata:
+  name: lab-too-many
+  namespace: lab-operators
+spec:
+  title: Too big
+  replicas: 9

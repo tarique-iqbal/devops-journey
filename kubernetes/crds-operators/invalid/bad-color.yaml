@@ -1,0 +1,9 @@
+# Refused by the API server: spec.color is not one of the allowed values.
+apiVersion: lab.example.com/v1alpha1
+kind: Website
+metadata:
+  name: lab-bad-color
+  namespace: lab-operators
+spec:
+  title: Pink
+  color: pink

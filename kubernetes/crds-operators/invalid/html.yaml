@@ -1,0 +1,9 @@
+# Refused by the API server: the CEL rule on spec: the message must not contain HTML.
+apiVersion: lab.example.com/v1alpha1
+kind: Website
+metadata:
+  name: lab-html
+  namespace: lab-operators
+spec:
+  title: Sneaky
+  message: <script>alert(1)</script>

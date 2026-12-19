@@ -1,0 +1,63 @@
+# The operator: website_operator.py (mounted from the ConfigMap lab-website-operator-code,
+# which run.sh creates from the file) in a stock python image, so there is no image to build.
+# One replica and the Recreate strategy, so two copies never reconcile at once; real operators
+# run several replicas and elect a leader through a Lease instead. It runs as nobody, read-only,
+# with no privileges: it only talks to the API server. (The file isn't called operator.py: that
+# would shadow Python's own operator module.)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lab-website-operator
+  namespace: lab-operators
+  labels:
+    app: lab-website-operator
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: lab-website-operator
+  template:
+    metadata:
+      labels:
+        app: lab-website-operator
+    spec:
+      serviceAccountName: lab-website-operator
+      terminationGracePeriodSeconds: 5
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        runAsGroup: 65534
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: operator
+          image: python:3.14-alpine
+          command: ["python3", "-u", "/app/website_operator.py"]
+          env:
+            - name: RESYNC_SECONDS
+              value: "60"
+            - name: WEB_IMAGE
+              value: nginx:1.27-alpine
+            - name: PYTHONDONTWRITEBYTECODE
+              value: "1"
+          resources:
+            requests:
+              cpu: 20m
+              memory: 32Mi
+            limits:
+              memory: 128Mi
+          securityContext:
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: code
+              mountPath: /app
+              readOnly: true
+      volumes:
+        - name: code
+          configMap:
+            name: lab-website-operator-code

@@ -1,0 +1,8 @@
+# A Website with only the required field: the API server fills in the defaults.
+apiVersion: lab.example.com/v1alpha1
+kind: Website
+metadata:
+  name: lab-shop
+  namespace: lab-operators
+spec:
+  title: The lab shop

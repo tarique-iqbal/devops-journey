@@ -1,0 +1,51 @@
+# What the operator may do, and nothing more: a Role, so only in its own namespace.
+#   - Websites: read and watch them, and update them to add and remove its finalizer;
+#     websites/status to write the status (a separate permission, thanks to the subresource).
+#   - The objects it makes: ConfigMaps, Deployments, Services (server-side apply is a patch).
+#   - Events, to report on the Websites (core Events from the Python version, events.k8s.io
+#     Events from the Go version).
+#   - Leases, for the Go version's leader election.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: lab-website-operator
+  namespace: lab-operators
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: lab-website-operator
+  namespace: lab-operators
+rules:
+  - apiGroups: ["lab.example.com"]
+    resources: ["websites"]
+    verbs: ["get", "list", "watch", "patch", "update"]
+  - apiGroups: ["lab.example.com"]
+    resources: ["websites/status"]
+    verbs: ["get", "patch", "update"]
+  - apiGroups: [""]
+    resources: ["configmaps", "services"]
+    verbs: ["get", "list", "watch", "create", "patch", "update", "delete"]
+  - apiGroups: ["apps"]
+    resources: ["deployments"]
+    verbs: ["get", "list", "watch", "create", "patch", "update", "delete"]
+  - apiGroups: ["", "events.k8s.io"]
+    resources: ["events"]
+    verbs: ["create", "patch"]
+  - apiGroups: ["coordination.k8s.io"]
+    resources: ["leases"]
+    verbs: ["get", "list", "watch", "create", "update", "patch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: lab-website-operator
+  namespace: lab-operators
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: lab-website-operator
+subjects:
+  - kind: ServiceAccount
+    name: lab-website-operator
+    namespace: lab-operators

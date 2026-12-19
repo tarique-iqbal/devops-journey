@@ -1,0 +1,132 @@
+# A new resource type: Website, in the API group lab.example.com, version v1alpha1.
+#   - The schema is what the API server validates every Website against (types, required
+#     fields, ranges, enums, lengths) and fills defaults from; unknown fields are refused by
+#     kubectl or dropped (pruned) by the API server.
+#   - x-kubernetes-validations are CEL rules for what the schema can't say: the message must be
+#     plain text, and the title can never change (a transition rule, comparing with oldSelf).
+#   - The status subresource keeps spec and status apart: users write the spec, the operator
+#     writes the status through /status, and only spec changes bump metadata.generation.
+#   - The scale subresource lets 'kubectl scale' (and an HPA) change spec.replicas.
+#   - additionalPrinterColumns are what 'kubectl get websites' shows.
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: websites.lab.example.com
+  labels:
+    lab: crds-operators
+spec:
+  group: lab.example.com
+  scope: Namespaced
+  names:
+    kind: Website
+    listKind: WebsiteList
+    plural: websites
+    singular: website
+    shortNames: ["ws"]
+    categories: ["lab"]
+  versions:
+    - name: v1alpha1
+      served: true
+      storage: true
+      subresources:
+        status: {}
+        scale:
+          specReplicasPath: .spec.replicas
+          statusReplicasPath: .status.replicas
+          labelSelectorPath: .status.selector
+      additionalPrinterColumns:
+        - name: Title
+          type: string
+          jsonPath: .spec.title
+        - name: Color
+          type: string
+          jsonPath: .spec.color
+        - name: Replicas
+          type: integer
+          jsonPath: .spec.replicas
+        - name: Ready
+          type: integer
+          jsonPath: .status.readyReplicas
+        - name: URL
+          type: string
+          jsonPath: .status.url
+          priority: 1
+        - name: Age
+          type: date
+          jsonPath: .metadata.creationTimestamp
+      schema:
+        openAPIV3Schema:
+          type: object
+          description: A small static website, served by nginx and run by lab-website-operator.
+          required: ["spec"]
+          properties:
+            spec:
+              type: object
+              description: What the website should look like and how many copies should serve it.
+              required: ["title"]
+              x-kubernetes-validations:
+                - rule: "!has(self.message) || !self.message.contains('<')"
+                  message: "message must be plain text, without HTML"
+              properties:
+                title:
+                  type: string
+                  description: The page title. It can't be changed; create another Website instead.
+                  minLength: 1
+                  maxLength: 60
+                  x-kubernetes-validations:
+                    - rule: "self == oldSelf"
+                      message: "title is immutable"
+                message:
+                  type: string
+                  description: The text on the page.
+                  maxLength: 200
+                  default: "Served by an operator."
+                color:
+                  type: string
+                  description: The page's background color.
+                  enum: ["teal", "orange", "purple"]
+                  default: teal
+                replicas:
+                  type: integer
+                  description: How many nginx pods serve the page.
+                  minimum: 0
+                  maximum: 5
+                  default: 1
+            status:
+              type: object
+              description: What the operator observed. Written only by the operator.
+              properties:
+                replicas:
+                  type: integer
+                readyReplicas:
+                  type: integer
+                selector:
+                  type: string
+                url:
+                  type: string
+                observedGeneration:
+                  type: integer
+                  format: int64
+                conditions:
+                  type: array
+                  x-kubernetes-list-type: map
+                  x-kubernetes-list-map-keys: ["type"]
+                  items:
+                    type: object
+                    required: ["type", "status"]
+                    properties:
+                      type:
+                        type: string
+                      status:
+                        type: string
+                        enum: ["True", "False", "Unknown"]
+                      reason:
+                        type: string
+                      message:
+                        type: string
+                      observedGeneration:
+                        type: integer
+                        format: int64
+                      lastTransitionTime:
+                        type: string
+                        format: date-time

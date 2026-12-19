@@ -1,0 +1,11 @@
+# A Website with every field set.
+apiVersion: lab.example.com/v1alpha1
+kind: Website
+metadata:
+  name: lab-blog
+  namespace: lab-operators
+spec:
+  title: The lab blog
+  message: Notes from the Kubernetes labs.
+  color: teal
+  replicas: 2
