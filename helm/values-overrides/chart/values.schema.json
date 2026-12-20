@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "app": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["replicas", "color", "port", "version"],
+      "properties": {
+        "replicas": { "type": "integer", "minimum": 1, "maximum": 5 },
+        "color": { "type": "string", "enum": ["blue", "green", "purple", "orange"] },
+        "message": { "type": "string" },
+        "port": { "type": "integer", "minimum": 1, "maximum": 65535 },
+        "version": { "type": "string" }
+      }
+    },
+    "features": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "metrics": { "type": "boolean" },
+        "debug": { "type": "boolean" }
+      }
+    },
+    "labels": { "type": "object", "additionalProperties": { "type": "string" } },
+    "annotations": { "type": "object", "additionalProperties": { "type": "string" } },
+    "hosts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name"],
+        "properties": {
+          "name": { "type": "string" },
+          "path": { "type": "string" }
+        }
+      }
+    },
+    "config": { "type": "string" }
+  }
+}

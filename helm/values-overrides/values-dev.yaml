@@ -1,0 +1,10 @@
+# Layer for a dev environment: more logging, a different color and message.
+app:
+  color: green
+  message: Hello from values-dev.yaml
+
+features:
+  debug: true
+
+labels:
+  env: dev

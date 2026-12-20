@@ -1,0 +1,14 @@
+# Layer for one team: its own label, message and hosts. Given after values-dev.yaml, it wins
+# where both set the same key (app.message); the hosts list replaces the chart's list.
+app:
+  message: Hello from values-team.yaml
+  replicas: 2
+
+labels:
+  team: team-a
+
+hosts:
+  - name: shop.lab.test
+    path: /
+  - name: shop.lab.test
+    path: /api

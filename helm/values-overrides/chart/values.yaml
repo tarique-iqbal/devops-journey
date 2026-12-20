@@ -1,0 +1,29 @@
+# The chart's defaults: the lowest layer. Every -f file and --set flag is merged on top.
+
+app:
+  replicas: 1
+  color: blue
+  message: Hello from the chart defaults
+  port: 8080
+  # A version string. Unquoted, 1.10 would be the number 1.1.
+  version: "1.0"
+
+features:
+  metrics: true
+  debug: false
+
+# Extra labels for the ConfigMap. Maps are merged key by key across layers.
+labels:
+  team: platform
+  tier: backend
+
+# Extra annotations. Empty by default.
+annotations: {}
+
+# Lists are replaced as a whole, never merged.
+hosts:
+  - name: app.lab.test
+    path: /
+
+# A whole config file, meant to be filled with --set-file.
+config: ""

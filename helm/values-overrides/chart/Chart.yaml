@@ -1,0 +1,6 @@
+apiVersion: v2
+name: lab-settings
+description: A chart for the values-overrides lab that renders its values into a ConfigMap, so every override is visible
+type: application
+version: 0.1.0
+appVersion: "1.0"

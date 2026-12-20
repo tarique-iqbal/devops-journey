@@ -1,0 +1,24 @@
+# Every value the chart reads, one per key, so 'helm template' shows the result of each override.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}
+  labels:
+    {{- toYaml .Values.labels | nindent 4 }}
+  {{- with .Values.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+data:
+  replicas: {{ .Values.app.replicas | quote }}
+  color: {{ .Values.app.color | quote }}
+  message: {{ .Values.app.message | quote }}
+  port: {{ .Values.app.port | quote }}
+  version: {{ .Values.app.version | quote }}
+  metrics: {{ .Values.features.metrics | quote }}
+  debug: {{ .Values.features.debug | quote }}
+  hosts: {{ toJson .Values.hosts | quote }}
+  {{- with .Values.config }}
+  config: |
+    {{- . | nindent 4 }}
+  {{- end }}
