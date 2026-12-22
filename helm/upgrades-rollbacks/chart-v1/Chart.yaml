@@ -1,0 +1,6 @@
+apiVersion: v2
+name: lab-web
+description: An nginx page for the upgrades-rollbacks lab (chart version 0.1.0)
+type: application
+version: 0.1.0
+appVersion: "1.27"

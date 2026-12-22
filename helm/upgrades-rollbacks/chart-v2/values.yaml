@@ -1,0 +1,6 @@
+# Defaults of chart version 0.2.0. New in this version: theme, which the page template needs.
+message: Hello from chart 0.2.0
+replicas: 2
+image: nginx:1.27-alpine
+theme:
+  color: teal

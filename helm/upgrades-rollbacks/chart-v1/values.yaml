@@ -1,0 +1,4 @@
+# Defaults of chart version 0.1.0.
+message: Hello from chart 0.1.0
+replicas: 2
+image: nginx:1.27-alpine

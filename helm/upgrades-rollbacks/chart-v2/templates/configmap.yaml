@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}
+  labels:
+    app.kubernetes.io/name: {{ .Chart.Name }}
+    app.kubernetes.io/instance: {{ .Release.Name }}
+data:
+  # theme.color is new in 0.2.0. If the values have no theme map (--reuse-values from a 0.1.0
+  # release), .Values.theme.color fails with "nil pointer evaluating interface {}.color".
+  index.html: |
+    {{ .Values.message }} (chart {{ .Chart.Version }}, revision {{ .Release.Revision }}, theme {{ .Values.theme.color }})
