@@ -1,0 +1,28 @@
+# Flow control: if/else, with (changes the scope of .), range over a list and a map, and $.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-control
+data:
+  {{- if .Values.features.metrics }}
+  metrics: "enabled on :9090/metrics"
+  {{- else }}
+  metrics: "disabled"
+  {{- end }}
+  {{- if and .Values.features.metrics (not .Values.features.tracing) }}
+  note: "metrics without tracing"
+  {{- end }}
+  {{- with .Values.database }}
+  # Inside with, . is .Values.database, so .host means .Values.database.host.
+  database: "{{ .host }}:{{ .port }}"
+  # The root context is still reachable as $.
+  database.owner: {{ $.Release.Name }}
+  {{- end }}
+  {{- /* Inside range, . is the current item; $ is still the root. */}}
+  {{- range $index, $env := .Values.environments }}
+  env.{{ $index }}: "{{ $env }} for {{ $.Release.Name }}"
+  {{- end }}
+  {{- /* A map is walked in sorted key order. */}}
+  {{- range $key, $value := .Values.limits }}
+  limit.{{ $key }}: {{ $value | quote }}
+  {{- end }}

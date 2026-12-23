@@ -1,0 +1,16 @@
+# lookup reads a live object from the cluster during install or upgrade. Here it keeps a
+# generated password stable: the first install makes a random one, every upgrade finds the
+# existing Secret and reuses it. 'helm template' has no cluster, so lookup returns an empty
+# map and a new password is made on every render.
+{{- $existing := lookup "v1" "Secret" .Release.Namespace (printf "%s-password" .Release.Name) }}
+apiVersion: v1
+kind: Secret
+metadata:
+  name: {{ .Release.Name }}-password
+type: Opaque
+data:
+  {{- if $existing }}
+  password: {{ index $existing.data "password" }}
+  {{- else }}
+  password: {{ randAlphaNum 16 | b64enc }}
+  {{- end }}

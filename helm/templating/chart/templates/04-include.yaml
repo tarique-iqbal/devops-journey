@@ -1,0 +1,11 @@
+# Named templates: include returns text, so its output can be piped into nindent; template
+# writes text where it stands and can't be piped, so it only works at the right indent.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-include
+  labels:
+    {{- include "lab-templates.labels" . | nindent 4 }}
+data:
+  owner.yaml: |
+    {{- include "lab-templates.owner" . | nindent 4 }}

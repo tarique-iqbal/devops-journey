@@ -1,0 +1,13 @@
+# Files and tpl: files outside templates/ (except Chart.yaml and values.yaml) are readable
+# with .Files; tpl renders a string as a template, so a value can contain template actions.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-files
+data:
+  greeting.raw: {{ .Values.greeting | quote }}
+  greeting: {{ tpl .Values.greeting . | quote }}
+  motd.txt: |
+    {{- .Files.Get "files/motd.txt" | nindent 4 }}
+  {{- /* Glob picks files by pattern; AsConfig turns them into ConfigMap data. */}}
+  {{- (.Files.Glob "files/*.properties").AsConfig | nindent 2 }}

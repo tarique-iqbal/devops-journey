@@ -1,0 +1,34 @@
+# Values for the templating lab. Each block is used by one template file.
+
+# 03-functions.yaml: required, default, quote and friends.
+app:
+  name: lab-app
+  owner: ""            # empty, so default fills it in
+  tier: Backend
+  ports: [8080, 9090]
+
+# 02-control.yaml: if/else, with, range.
+features:
+  metrics: true
+  tracing: false
+database:
+  host: valkey.lab.svc
+  port: 6379
+environments:
+  - dev
+  - staging
+  - prod
+limits:
+  memory: 64Mi
+  cpu: 100m
+
+# 06-files-tpl.yaml: a value that is itself a template, rendered with tpl.
+greeting: "Hello from {{ .Release.Name }} in {{ .Release.Namespace }}"
+
+# deployments.yaml: the config both Deployments mount, and the replica count (at most 5,
+# enforced with fail).
+config:
+  logLevel: info
+  cacheTtl: 30s
+replicas: 1
+image: registry.k8s.io/pause:3.10

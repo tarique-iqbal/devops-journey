@@ -1,0 +1,6 @@
+apiVersion: v2
+name: lab-templates
+description: One template file per templating topic, for the templating lab
+type: application
+version: 0.1.0
+appVersion: "3.10"

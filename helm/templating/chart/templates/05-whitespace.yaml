@@ -1,0 +1,19 @@
+{{- /*
+Whitespace control: a dash after the opening braces trims whitespace and newlines before the
+action, a dash before the closing braces trims them after it. Without the dashes, each action
+leaves the line it stood on behind as an empty line. (A YAML # comment can't mention braces:
+the template engine parses the whole file, comments included, before YAML ever sees it.)
+*/}}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-whitespace
+data:
+  without-dashes: |
+    {{ range .Values.environments }}
+    {{ . }}
+    {{ end }}
+  with-dashes: |
+    {{- range .Values.environments }}
+    {{ . }}
+    {{- end }}

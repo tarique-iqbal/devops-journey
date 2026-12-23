@@ -1,0 +1,21 @@
+# Built-in objects: what Helm passes to every template besides .Values.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-builtins
+  labels:
+    {{- include "lab-templates.labels" . | nindent 4 }}
+data:
+  release.name: {{ .Release.Name }}
+  release.namespace: {{ .Release.Namespace }}
+  release.revision: {{ .Release.Revision | quote }}
+  release.isInstall: {{ .Release.IsInstall | quote }}
+  release.isUpgrade: {{ .Release.IsUpgrade | quote }}
+  release.service: {{ .Release.Service }}
+  chart.name: {{ .Chart.Name }}
+  chart.version: {{ .Chart.Version }}
+  chart.appVersion: {{ .Chart.AppVersion | quote }}
+  template.name: {{ .Template.Name }}
+  capabilities.kubeVersion: {{ .Capabilities.KubeVersion.Version }}
+  capabilities.hasGatewayAPI: {{ .Capabilities.APIVersions.Has "gateway.networking.k8s.io/v1" | quote }}
+  capabilities.helmVersion: {{ .Capabilities.HelmVersion.Version }}

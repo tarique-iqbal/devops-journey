@@ -1,0 +1,10 @@
+# The config both Deployments mount (deployments.yaml).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-config
+  labels:
+    {{- include "lab-templates.labels" . | nindent 4 }}
+data:
+  log-level: {{ .Values.config.logLevel | quote }}
+  cache-ttl: {{ .Values.config.cacheTtl | quote }}

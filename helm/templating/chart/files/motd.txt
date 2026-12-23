@@ -1,0 +1,2 @@
+Welcome to the templating lab.
+This file is read with .Files.Get.

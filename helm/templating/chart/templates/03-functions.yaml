@@ -1,0 +1,20 @@
+# Functions and pipelines: value | function | function, left to right.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-functions
+data:
+  # required stops rendering with a message if the value is missing or empty.
+  name: {{ required "app.name is required: set it with --set app.name=..." .Values.app.name | quote }}
+  # default replaces an empty value (empty string, 0, false, nil, empty list or map).
+  owner: {{ .Values.app.owner | default "platform-team" | quote }}
+  upper: {{ .Values.app.name | upper | quote }}
+  truncated: {{ .Values.app.name | trunc 3 | quote }}
+  printf: {{ printf "%s-%d" .Values.app.name (len .Values.environments) | quote }}
+  ternary: {{ ternary "on" "off" .Values.features.tracing | quote }}
+  joined: {{ .Values.environments | join "," | quote }}
+  ports.json: {{ toJson .Values.app.ports | quote }}
+  # toYaml turns a structure into YAML; nindent puts it on new lines, indented.
+  limits.yaml: |
+    {{- toYaml .Values.limits | nindent 4 }}
+  base64: {{ .Values.app.name | b64enc | quote }}
