@@ -1,0 +1,30 @@
+# Default values for lab-site. Every key here is something a user can change with -f or --set.
+
+# How many nginx pods to run.
+replicaCount: 2
+
+image:
+  repository: nginx
+  # Empty means the chart's appVersion (1.27-alpine).
+  tag: ""
+  pullPolicy: IfNotPresent
+
+# The page.
+site:
+  title: Lab notes
+  items:
+    - Charts are directories of templates and values
+    - helm template renders them on your machine
+    - helm install renders them and applies the result
+
+service:
+  type: ClusterIP
+  port: 80
+
+# Requests and limits for the nginx container (Kubernetes lab 8).
+resources:
+  requests:
+    cpu: 10m
+    memory: 16Mi
+  limits:
+    memory: 64Mi

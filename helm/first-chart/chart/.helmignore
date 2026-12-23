@@ -1,0 +1,11 @@
+# Files and directories that 'helm package' leaves out of the chart archive (same syntax as
+# .gitignore). Editor and VCS leftovers, and the local notes this lab creates in Step 8.
+.git/
+.gitignore
+.vscode/
+.idea/
+*.swp
+*.bak
+*.tmp
+*.orig
+*~

@@ -1,0 +1,19 @@
+# Chart.yaml: the chart's identity. apiVersion v2 is the chart format for Helm 3 and 4.
+apiVersion: v2
+name: lab-site
+description: A one-page nginx site whose title and list come from values, written for the first-chart lab
+# application (installs objects) or library (only shares templates, Helm lab 7).
+type: application
+# The chart's own version, SemVer. Bump it on every change to the chart.
+version: 0.1.0
+# The version of the app it deploys. Informational, but this chart also uses it as the default
+# image tag.
+appVersion: "1.27-alpine"
+# Refuse to install on clusters older than this.
+kubeVersion: ">=1.29.0-0"
+keywords:
+  - nginx
+  - lab
+maintainers:
+  - name: devops-journey
+icon: https://raw.githubusercontent.com/cncf/artwork/main/projects/helm/icon/color/helm-icon-color.png
