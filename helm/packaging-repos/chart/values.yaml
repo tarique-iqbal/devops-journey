@@ -1,0 +1,6 @@
+greeting: Hello from lab-greeter
+
+image:
+  repository: nginx
+  # Empty: the chart's appVersion is the tag.
+  tag: ""

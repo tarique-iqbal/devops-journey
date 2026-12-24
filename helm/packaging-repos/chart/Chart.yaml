@@ -1,0 +1,9 @@
+apiVersion: v2
+name: lab-greeter
+description: A one-page nginx greeting that shows its own chart version, for the packaging-repos lab
+type: application
+# The version in the source. 'helm package --version' overrides it in the package it builds.
+version: 0.1.0
+# Also the default image tag (nginx:<appVersion>); 'helm package --app-version' overrides it.
+appVersion: "1.27-alpine"
+kubeVersion: ">=1.29.0-0"

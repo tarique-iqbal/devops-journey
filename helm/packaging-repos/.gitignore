@@ -1,0 +1,3 @@
+# The lab's own Helm home (registry login), packages, the repository directory, the
+# registry password and htpasswd
+.helm/

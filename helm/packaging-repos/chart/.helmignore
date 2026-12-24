@@ -1,0 +1,5 @@
+# Left out of 'helm package'.
+.git/
+*.swp
+*.bak
+*~
