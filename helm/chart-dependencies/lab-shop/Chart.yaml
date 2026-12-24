@@ -1,0 +1,32 @@
+apiVersion: v2
+name: lab-shop
+description: An umbrella chart for the chart-dependencies lab, made of a local web subchart, podinfo twice and a library
+type: application
+version: 0.1.0
+appVersion: "1.0"
+dependencies:
+  # The library, for this chart's own templates (web pulls it in for itself too).
+  - name: lab-common
+    version: 0.1.x
+    repository: file://../lab-common
+  # A local subchart. import-values copies its service values into this chart's values as
+  # webService, so the umbrella's templates can read the subchart's port.
+  - name: web
+    version: 0.1.x
+    repository: file://../web
+    import-values:
+      - child: service
+        parent: webService
+  # A remote chart from an OCI registry, under another name (alias) and switched by a value.
+  - name: podinfo
+    version: ~7.0.0
+    repository: oci://ghcr.io/stefanprodan/charts
+    alias: backend
+    condition: backend.enabled
+  # The same chart again under a second alias, switched by a tag.
+  - name: podinfo
+    version: ~7.0.0
+    repository: oci://ghcr.io/stefanprodan/charts
+    alias: canary
+    tags:
+      - canary

@@ -1,0 +1,6 @@
+# Defaults of the web subchart. A parent overrides them under its own 'web:' key.
+title: A shop
+replicas: 1
+image: nginx:1.27-alpine
+service:
+  port: 80

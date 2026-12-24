@@ -1,0 +1,2 @@
+# The lab's own Helm home and the working copy of the charts (charts/ and Chart.lock land there)
+.helm/

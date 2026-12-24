@@ -1,0 +1,6 @@
+apiVersion: v2
+name: lab-common
+description: A library chart with helpers shared by web and lab-shop. It renders nothing on its own.
+# A library chart only provides named templates; it can't be installed.
+type: library
+version: 0.1.0

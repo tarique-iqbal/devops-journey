@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "lab-common.fullname" . }}
+  labels:
+    {{- include "lab-common.labels" . | nindent 4 }}
+data:
+  index.html: |
+    <h1>{{ .Values.title }}</h1>
+    <p>Shop: {{ .Values.global.shopName | default "(no global shopName)" }}</p>
+    <p>Rendered by chart {{ .Chart.Name }}-{{ .Chart.Version }} in release {{ .Release.Name }}</p>

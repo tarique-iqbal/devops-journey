@@ -1,0 +1,11 @@
+apiVersion: v2
+name: web
+description: The shop's front page, an nginx subchart of lab-shop that uses the lab-common library
+type: application
+version: 0.1.0
+appVersion: "1.27-alpine"
+dependencies:
+  # A local dependency: file:// points at a chart directory relative to this one.
+  - name: lab-common
+    version: 0.1.x
+    repository: file://../lab-common

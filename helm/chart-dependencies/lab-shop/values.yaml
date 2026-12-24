@@ -1,0 +1,28 @@
+# Values of the umbrella chart. A top-level key named after a subchart (or its alias) is
+# passed to that subchart as its .Values; 'global' is passed to every chart.
+
+global:
+  shopName: Lab Shop
+
+# Passed to the web subchart.
+web:
+  title: Welcome to the Lab Shop
+
+# Passed to podinfo under the alias backend. 'enabled' is the condition in Chart.yaml.
+backend:
+  enabled: true
+  replicaCount: 1
+  ui:
+    message: Backend of the Lab Shop
+    color: "#1f4e8c"
+
+# Passed to podinfo under the alias canary, which is switched by the tag 'canary'.
+canary:
+  replicaCount: 1
+  ui:
+    message: Canary backend
+    color: "#17694f"
+
+# Tags switch every dependency that lists them.
+tags:
+  canary: false

@@ -1,0 +1,14 @@
+# The umbrella's own object: what the release is made of. It uses the library's helpers and
+# webService, imported from the web subchart with import-values.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "lab-common.fullname" . }}-summary
+  labels:
+    {{- include "lab-common.labels" . | nindent 4 }}
+data:
+  shop: {{ .Values.global.shopName | quote }}
+  web.port: {{ .Values.webService.port | quote }}
+  backend.enabled: {{ .Values.backend.enabled | quote }}
+  canary.enabled: {{ .Values.tags.canary | quote }}
+  charts: {{ keys .Subcharts | sortAlpha | join "," | quote }}

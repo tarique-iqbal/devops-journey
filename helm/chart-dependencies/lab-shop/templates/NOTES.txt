@@ -1,0 +1,3 @@
+{{ .Values.global.shopName }} is installed as {{ .Release.Name }} ({{ .Chart.Name }}-{{ .Chart.Version }}) with the subcharts: {{ keys .Subcharts | sortAlpha | join ", " }}.
+
+  kubectl --context kind-lab-k8s -n {{ .Release.Namespace }} exec deploy/{{ .Release.Name }}-web -- wget -qO- http://{{ .Release.Name }}-web:{{ .Values.webService.port }}
