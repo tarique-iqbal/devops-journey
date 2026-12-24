@@ -1,0 +1,12 @@
+component: database
+image:
+  repository: valkey/valkey
+  tag: ""                 # empty: the chart's appVersion
+persistence:
+  size: 256Mi
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    memory: 128Mi

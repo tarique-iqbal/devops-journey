@@ -1,0 +1,9 @@
+{{ .Release.Name }}: frontend x{{ .Values.frontend.replicaCount }}, api x{{ .Values.api.replicaCount }} ("{{ .Values.api.greeting }}"), valkey ({{ .Values.valkey.persistence.size }}).
+{{- if include "lab-app.routeEnabled" . }}
+HTTPRoute {{ .Release.Name }}: http://{{ .Values.route.hostname }}/ via Gateway {{ .Values.route.gateway.name }}.
+{{- else }}
+No HTTPRoute ({{ if .Values.route.enabled }}the cluster doesn't serve the Gateway API{{ else }}route.enabled is false{{ end }}). Reach the app through its Services:
+  kubectl -n {{ .Release.Namespace }} port-forward svc/{{ .Release.Name }}-frontend 8080:80
+{{- end }}
+
+  helm -n {{ .Release.Namespace }} test {{ .Release.Name }} --logs

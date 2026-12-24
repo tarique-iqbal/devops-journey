@@ -1,0 +1,21 @@
+{{- /* The code (files/app.py) and the settings. Both feed the Deployment's checksum annotation. */}}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "api.fullname" . }}-code
+  labels:
+    {{- include "api.labels" . | nindent 4 }}
+data:
+  app.py: |
+    {{- .Files.Get "files/app.py" | nindent 4 }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "api.fullname" . }}-config
+  labels:
+    {{- include "api.labels" . | nindent 4 }}
+data:
+  VALKEY_HOST: {{ include "api.valkeyHost" . }}
+  VALKEY_PORT: "6379"
+  GREETING: {{ .Values.greeting | quote }}

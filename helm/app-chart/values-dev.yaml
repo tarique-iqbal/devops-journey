@@ -1,0 +1,13 @@
+# The dev installation (release lab-app-dev): one pod per tier, a small volume, its own
+# greeting and hostname.
+frontend:
+  replicaCount: 1
+  title: Lab notes (dev)
+api:
+  replicaCount: 1
+  greeting: hello from dev
+valkey:
+  persistence:
+    size: 128Mi
+route:
+  hostname: dev.app.lab.test

@@ -1,0 +1,18 @@
+component: api
+replicaCount: 2
+image:
+  repository: python
+  tag: ""                 # empty: the chart's appVersion
+greeting: hello from the lab API
+# Where Valkey is. Empty means the valkey subchart of the same release: <release>-valkey and
+# the Secret <release>-valkey-auth (subcharts can't read each other's values, so the names follow
+# the same convention instead).
+valkey:
+  host: ""
+  secretName: ""
+resources:
+  requests:
+    cpu: 50m
+    memory: 32Mi
+  limits:
+    memory: 64Mi

@@ -1,0 +1,13 @@
+component: frontend
+replicaCount: 2
+image:
+  repository: nginx
+  tag: ""                 # empty: the chart's appVersion
+# The page's title and heading (replaces "Lab notes" in files/index.html).
+title: Lab notes
+resources:
+  requests:
+    cpu: 20m
+    memory: 16Mi
+  limits:
+    memory: 64Mi

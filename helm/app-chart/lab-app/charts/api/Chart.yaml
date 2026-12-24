@@ -1,0 +1,6 @@
+apiVersion: v2
+name: api
+description: The API tier of lab-app - app.py in a stock python image, talking to Valkey
+type: application
+version: 0.1.0
+appVersion: "3.14-alpine"

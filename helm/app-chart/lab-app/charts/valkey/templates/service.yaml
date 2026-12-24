@@ -1,0 +1,15 @@
+{{- /* Headless: the pod gets the stable name <release>-valkey, which the api connects to. */}}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "valkey.fullname" . }}
+  labels:
+    {{- include "valkey.labels" . | nindent 4 }}
+spec:
+  clusterIP: None
+  selector:
+    {{- include "valkey.selectorLabels" . | nindent 4 }}
+  ports:
+    - name: valkey
+      port: 6379
+      targetPort: valkey

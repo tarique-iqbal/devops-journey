@@ -1,0 +1,19 @@
+# The staging installation (release lab-app-staging): two pods for the frontend and the API,
+# more memory for the API, a bigger volume.
+frontend:
+  replicaCount: 2
+  title: Lab notes (staging)
+api:
+  replicaCount: 2
+  greeting: hello from staging
+  resources:
+    requests:
+      cpu: 50m
+      memory: 48Mi
+    limits:
+      memory: 96Mi
+valkey:
+  persistence:
+    size: 512Mi
+route:
+  hostname: staging.app.lab.test

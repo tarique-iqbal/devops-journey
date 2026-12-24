@@ -1,0 +1,29 @@
+{{- /*
+'helm test': the app end to end through its Services. The page has the title, the API answers
+with the greeting (through Valkey: the visit counter), and a note can be added and read back.
+*/}}
+apiVersion: v1
+kind: Pod
+metadata:
+  name: {{ .Release.Name }}-test-app
+  labels:
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/component: test
+  annotations:
+    helm.sh/hook: test
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+spec:
+  restartPolicy: Never
+  containers:
+    - name: test
+      image: busybox:1.37
+      command:
+        - sh
+        - -c
+        - |
+          set -e
+          echo "page:"; wget -q -T 5 -O - http://{{ .Release.Name }}-frontend/ | grep -F {{ printf "<h1>%s</h1>" .Values.frontend.title | squote }}
+          echo "info:"; wget -q -T 5 -O - http://{{ .Release.Name }}-api/api/info | tee /tmp/info
+          grep -qF {{ .Values.api.greeting | squote }} /tmp/info
+          echo "add a note:"; wget -q -T 5 -O - --post-data "helm test $(date +%s)" http://{{ .Release.Name }}-api/api/notes
+          echo "notes:"; wget -q -T 5 -O - http://{{ .Release.Name }}-api/api/notes | grep -F "helm test"

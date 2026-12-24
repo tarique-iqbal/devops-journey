@@ -1,0 +1,20 @@
+apiVersion: v2
+name: lab-app
+description: The Kubernetes lab 15 notes app (frontend, API, Valkey) as one umbrella chart, for the app-chart lab
+type: application
+version: 0.1.0
+appVersion: "1.0.0"
+kubeVersion: ">=1.29.0-0"
+# The three tiers are subcharts kept unpacked in charts/ (no repository, so nothing to fetch:
+# 'helm dependency update' isn't needed). Listing them here documents them and allows a
+# condition per tier.
+dependencies:
+  - name: frontend
+    version: 0.1.0
+    condition: frontend.enabled
+  - name: api
+    version: 0.1.0
+    condition: api.enabled
+  - name: valkey
+    version: 0.1.0
+    condition: valkey.enabled

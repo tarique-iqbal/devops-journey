@@ -1,0 +1,27 @@
+# Values for the whole app. Each block goes to the subchart of the same name; route is the
+# umbrella's own. values-dev.yaml and values-staging.yaml override parts of this.
+
+frontend:
+  enabled: true
+  replicaCount: 2
+  title: Lab notes
+
+api:
+  enabled: true
+  replicaCount: 2
+  greeting: hello from the lab API
+
+valkey:
+  enabled: true
+  persistence:
+    size: 256Mi
+
+# An HTTPRoute sending /api to the API and the rest to the frontend. Rendered only if enabled
+# AND the cluster serves the Gateway API (gateway.networking.k8s.io/v1 HTTPRoute); otherwise
+# the chart installs without it. It attaches to an existing Gateway; the chart creates none.
+route:
+  enabled: true
+  hostname: app.lab.test
+  gateway:
+    name: lab-gateway
+    namespace: ""         # empty: the release's namespace
