@@ -1,0 +1,27 @@
+{{- /*
+A test: created only by 'helm test', never by install or upgrade. Passes if the pod exits 0:
+the Service answers and the page carries the release's title.
+*/}}
+apiVersion: v1
+kind: Pod
+metadata:
+  name: {{ include "lab-notes.fullname" . }}-test-page
+  labels:
+    {{- include "lab-notes.hookLabels" (dict "root" . "component" "test") | nindent 4 }}
+  annotations:
+    helm.sh/hook: test
+    helm.sh/hook-delete-policy: before-hook-creation
+spec:
+  restartPolicy: Never
+  containers:
+    - name: test
+      image: {{ .Values.toolsImage }}
+      command:
+        - sh
+        - -c
+        - |
+          set -e
+          wget -q -T 5 -O /tmp/page http://{{ include "lab-notes.fullname" . }}/
+          cat /tmp/page
+          grep -qF {{ .Values.title | squote }} /tmp/page
+          echo "ok: the page has the title"

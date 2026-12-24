@@ -1,0 +1,19 @@
+{{- /*
+The script every hook Job runs. A hook itself (pre-install and pre-upgrade, weight -10), so it
+exists before the Jobs that mount it (weight 0) and is refreshed on each upgrade. Hooks aren't
+part of the release, so it stays after uninstall; before-hook-creation deletes the old copy
+when the hook runs again.
+*/}}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "lab-notes.fullname" . }}-scripts
+  labels:
+    {{- include "lab-notes.hookLabels" (dict "root" . "component" "hook-scripts") | nindent 4 }}
+  annotations:
+    helm.sh/hook: pre-install,pre-upgrade
+    helm.sh/hook-weight: "-10"
+    helm.sh/hook-delete-policy: before-hook-creation
+data:
+  hook.sh: |
+    {{- .Files.Get "files/hook.sh" | nindent 4 }}

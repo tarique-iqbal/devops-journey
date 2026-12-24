@@ -1,0 +1,7 @@
+apiVersion: v2
+name: lab-notes
+description: An nginx page kept on a PVC, set up, migrated and checked by hooks and tests, for the hooks-tests lab
+type: application
+version: 0.1.0
+appVersion: "1.27-alpine"
+kubeVersion: ">=1.29.0-0"

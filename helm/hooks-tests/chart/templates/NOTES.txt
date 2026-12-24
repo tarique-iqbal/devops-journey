@@ -1,0 +1,7 @@
+{{ .Release.Name }} revision {{ .Release.Revision }}: schema {{ .Values.schemaVersion }}, "{{ .Values.title }}".
+
+Hook history (written by the hooks to the PVC):
+  kubectl -n {{ .Release.Namespace }} exec deploy/{{ include "lab-notes.fullname" . }} -- wget -qO- http://localhost/hooks.log
+
+Run the tests:
+  helm -n {{ .Release.Namespace }} test {{ .Release.Name }} --logs

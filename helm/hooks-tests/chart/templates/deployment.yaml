@@ -1,0 +1,35 @@
+{{- /*
+nginx serving the PVC. The chart ships no page: the post-install hook writes it, the
+pre-upgrade hook migrates it. Recreate, because the volume is ReadWriteOnce.
+*/}}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "lab-notes.fullname" . }}
+  labels:
+    {{- include "lab-notes.labels" . | nindent 4 }}
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      {{- include "lab-notes.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "lab-notes.selectorLabels" . | nindent 8 }}
+    spec:
+      containers:
+        - name: nginx
+          image: {{ .Values.image }}
+          ports:
+            - name: http
+              containerPort: 80
+          volumeMounts:
+            - name: data
+              mountPath: /usr/share/nginx/html
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: {{ include "lab-notes.fullname" . }}-data

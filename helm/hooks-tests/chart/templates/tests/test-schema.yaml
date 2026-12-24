@@ -1,0 +1,22 @@
+{{- /* A test: the data on the PVC is in the schema version this release expects. */}}
+apiVersion: v1
+kind: Pod
+metadata:
+  name: {{ include "lab-notes.fullname" . }}-test-schema
+  labels:
+    {{- include "lab-notes.hookLabels" (dict "root" . "component" "test") | nindent 4 }}
+  annotations:
+    helm.sh/hook: test
+    helm.sh/hook-delete-policy: before-hook-creation
+spec:
+  restartPolicy: Never
+  containers:
+    - name: test
+      image: {{ .Values.toolsImage }}
+      command:
+        - sh
+        - -c
+        - |
+          got=$(wget -q -T 5 -O - http://{{ include "lab-notes.fullname" . }}/schema-version)
+          echo "schema on the PVC: $got, expected: {{ .Values.schemaVersion }}"
+          [ "$got" = "{{ .Values.schemaVersion }}" ]

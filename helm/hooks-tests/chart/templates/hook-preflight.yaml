@@ -1,0 +1,16 @@
+{{- /*
+pre-install, weight 0: checks the values before any release object exists. No PVC (it doesn't
+exist yet). hook-succeeded deletes the Job once it worked; a failed one stays for its logs.
+*/}}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "lab-notes.fullname" . }}-preflight
+  labels:
+    {{- include "lab-notes.hookLabels" (dict "root" . "component" "hook-preflight") | nindent 4 }}
+  annotations:
+    helm.sh/hook: pre-install
+    helm.sh/hook-weight: "0"
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+spec:
+  {{- include "lab-notes.hookJobSpec" (dict "root" . "action" "preflight" "data" false) | nindent 2 }}

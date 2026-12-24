@@ -1,0 +1,16 @@
+{{- /*
+pre-upgrade: runs before the upgraded objects are applied, on every upgrade. Migrates the data
+to schemaVersion; if it fails, the upgrade stops there and nothing of the new revision is
+applied. Kept until the next upgrade, so a failure can be read with kubectl logs.
+*/}}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "lab-notes.fullname" . }}-migrate
+  labels:
+    {{- include "lab-notes.hookLabels" (dict "root" . "component" "hook-migrate") | nindent 4 }}
+  annotations:
+    helm.sh/hook: pre-upgrade
+    helm.sh/hook-delete-policy: before-hook-creation
+spec:
+  {{- include "lab-notes.hookJobSpec" (dict "root" . "action" "migrate" "data" true) | nindent 2 }}

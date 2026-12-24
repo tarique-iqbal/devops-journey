@@ -1,0 +1,15 @@
+{{- /*
+pre-delete: runs on 'helm uninstall' before the release objects are deleted (skipped with
+--no-hooks). Writes a last line to hooks.log on the PVC.
+*/}}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "lab-notes.fullname" . }}-goodbye
+  labels:
+    {{- include "lab-notes.hookLabels" (dict "root" . "component" "hook-goodbye") | nindent 4 }}
+  annotations:
+    helm.sh/hook: pre-delete
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+spec:
+  {{- include "lab-notes.hookJobSpec" (dict "root" . "action" "goodbye" "data" true) | nindent 2 }}

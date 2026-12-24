@@ -1,0 +1,16 @@
+{{- /*
+post-install: runs after the release objects are created (and, with --wait, ready), so the PVC
+exists. Writes the first page unless one is already there. The Job is kept until the hook runs
+again, so its logs can be read.
+*/}}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "lab-notes.fullname" . }}-seed
+  labels:
+    {{- include "lab-notes.hookLabels" (dict "root" . "component" "hook-seed") | nindent 4 }}
+  annotations:
+    helm.sh/hook: post-install
+    helm.sh/hook-delete-policy: before-hook-creation
+spec:
+  {{- include "lab-notes.hookJobSpec" (dict "root" . "action" "seed" "data" true) | nindent 2 }}

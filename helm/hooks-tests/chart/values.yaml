@@ -1,0 +1,21 @@
+# The page's heading. The pre-install preflight hook refuses an empty one.
+title: Release notes
+
+# The data format the release expects on the PVC. The post-install hook writes a fresh PVC in
+# this version; the pre-upgrade hook migrates the data to it step by step. Only 1 -> 2 exists,
+# so asking for 3 makes the migration (and the upgrade) fail.
+schemaVersion: 1
+
+image: nginx:1.27-alpine
+# Image for the hook Jobs and the test pods.
+toolsImage: busybox:1.37
+
+persistence:
+  size: 100Mi
+  # Keep the PVC when the release is uninstalled (annotation helm.sh/resource-policy: keep).
+  keep: true
+
+# A plain Job in the release (not a hook), to show --wait-for-jobs.
+warmup:
+  enabled: false
+  seconds: 20

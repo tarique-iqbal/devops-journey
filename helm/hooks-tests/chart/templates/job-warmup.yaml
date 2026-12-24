@@ -1,0 +1,26 @@
+{{- /*
+A plain Job in the release, not a hook: Helm applies it like any object. --wait treats it as
+ready once it runs; only --wait-for-jobs waits until it completes. A Job's pod template can't be
+changed, so the name carries the revision: each upgrade creates a new Job and Helm deletes the
+old one, which is no longer in the manifest.
+*/}}
+{{- if .Values.warmup.enabled }}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "lab-notes.fullname" . }}-warmup-{{ .Release.Revision }}
+  labels:
+    {{- include "lab-notes.hookLabels" (dict "root" . "component" "warmup") | nindent 4 }}
+spec:
+  backoffLimit: 0
+  template:
+    metadata:
+      labels:
+        {{- include "lab-notes.hookLabels" (dict "root" . "component" "warmup") | nindent 8 }}
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: warmup
+          image: {{ .Values.toolsImage }}
+          command: ["sh", "-c", "echo warming up for {{ .Values.warmup.seconds }}s; sleep {{ .Values.warmup.seconds }}; echo warm"]
+{{- end }}
