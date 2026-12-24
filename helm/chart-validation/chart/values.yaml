@@ -1,0 +1,36 @@
+# Checked against values.schema.json on every install, upgrade, template and lint.
+
+replicaCount: 2
+
+image:
+  repository: nginx
+  tag: 1.27-alpine
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 80
+
+# dev, staging or prod (an enum in the schema).
+environment: dev
+
+# Shown on the page. The schema gives "contact" a default, but Helm never applies schema
+# defaults: leave it out here and the template gets nothing.
+title: Lab catalog
+
+resources:
+  requests:
+    cpu: 10m
+    memory: 16Mi
+  limits:
+    memory: 64Mi
+
+# Keep at least this many pods during voluntary disruptions (a PodDisruptionBudget).
+minAvailable: 1
+
+# An HTTPRoute for the Gateway API, off by default. Its kind is a CRD, so kubeconform needs an
+# extra schema location to check it.
+route:
+  enabled: false
+  gateway: lab-gateway
+  hostname: catalog.example.test

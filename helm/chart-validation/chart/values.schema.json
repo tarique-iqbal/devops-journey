@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft-07/schema#",
+  "title": "lab-catalog values",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["image", "service", "environment"],
+  "properties": {
+    "replicaCount": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10
+    },
+    "image": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["repository", "tag"],
+      "properties": {
+        "repository": { "type": "string", "minLength": 1 },
+        "tag": { "type": "string", "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$" },
+        "pullPolicy": { "enum": ["Always", "IfNotPresent", "Never"] }
+      }
+    },
+    "service": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "type": { "enum": ["ClusterIP", "NodePort", "LoadBalancer"] },
+        "port": { "type": "integer", "minimum": 1, "maximum": 65535 }
+      }
+    },
+    "environment": { "enum": ["dev", "staging", "prod"] },
+    "title": { "type": "string", "maxLength": 60 },
+    "contact": {
+      "type": "string",
+      "default": "platform-team@example.test",
+      "description": "Not in values.yaml on purpose: Helm does not apply schema defaults"
+    },
+    "resources": { "type": "object" },
+    "minAvailable": { "type": "integer", "minimum": 0 },
+    "route": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "gateway": { "type": "string" },
+        "hostname": { "type": "string" }
+      }
+    }
+  }
+}

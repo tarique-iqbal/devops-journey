@@ -1,0 +1,3 @@
+{{ .Release.Name }}: {{ .Values.replicaCount }} x {{ .Values.image.repository }}:{{ .Values.image.tag }} ({{ .Values.environment }}).
+
+  helm -n {{ .Release.Namespace }} test {{ .Release.Name }}

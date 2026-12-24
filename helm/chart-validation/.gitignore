@@ -1,0 +1,2 @@
+# The lab's own Helm home: plugin, chart copies, schema cache, kubeconfig
+.helm/

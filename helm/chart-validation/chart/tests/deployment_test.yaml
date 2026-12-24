@@ -1,0 +1,52 @@
+# helm-unittest suite: each test renders the chart offline with its own values and asserts on
+# the result. Paths in asserts are into the rendered object.
+suite: deployment
+templates:
+  - templates/deployment.yaml
+  - templates/configmap.yaml
+tests:
+  - it: runs two replicas of the pinned nginx by default
+    template: templates/deployment.yaml
+    asserts:
+      - isKind:
+          of: Deployment
+      - equal:
+          path: spec.replicas
+          value: 2
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: nginx:1.27-alpine
+
+  - it: takes the replica count and image tag from values
+    template: templates/deployment.yaml
+    set:
+      replicaCount: 3
+      image.tag: 1.28-alpine
+    asserts:
+      - equal:
+          path: spec.replicas
+          value: 3
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: nginx:1.28-alpine
+
+  - it: labels every object with the environment
+    set:
+      environment: prod
+    asserts:
+      - equal:
+          path: metadata.labels["app.kubernetes.io/environment"]
+          value: prod
+
+  - it: restarts the pods when the page changes (checksum annotation)
+    template: templates/deployment.yaml
+    asserts:
+      - exists:
+          path: spec.template.metadata.annotations["checksum/config"]
+
+  - it: does not apply the schema's default for contact
+    template: templates/configmap.yaml
+    asserts:
+      - equal:
+          path: metadata.annotations["lab.example.com/contact"]
+          value: (none)

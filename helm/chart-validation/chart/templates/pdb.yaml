@@ -1,0 +1,11 @@
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ include "lab-catalog.fullname" . }}
+  labels:
+    {{- include "lab-catalog.labels" . | nindent 4 }}
+spec:
+  minAvailable: {{ .Values.minAvailable }}
+  selector:
+    matchLabels:
+      {{- include "lab-catalog.selectorLabels" . | nindent 6 }}

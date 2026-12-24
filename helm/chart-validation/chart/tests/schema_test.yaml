@@ -1,0 +1,18 @@
+# The schema is part of the chart's contract, so it gets tests too: values it must refuse.
+suite: values schema
+templates:
+  - templates/deployment.yaml
+tests:
+  - it: refuses an unknown environment
+    set:
+      environment: test
+    asserts:
+      - failedTemplate:
+          errorPattern: "value must be one of 'dev', 'staging', 'prod'"
+
+  - it: refuses a replica count above 10
+    set:
+      replicaCount: 11
+    asserts:
+      - failedTemplate:
+          errorPattern: "maximum: got 11, want 10"

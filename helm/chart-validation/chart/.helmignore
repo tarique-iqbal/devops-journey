@@ -1,0 +1,13 @@
+# Left out of 'helm package': editor and VCS leftovers, the unit tests in tests/ (only
+# helm-unittest reads them) and the chart-testing values in ci/. The leading / matters: a bare
+# "tests/" would also drop templates/tests/, the 'helm test' hooks, from the chart.
+.git/
+.gitignore
+.vscode/
+.idea/
+*.swp
+*.bak
+*.tmp
+*~
+/tests/
+/ci/

@@ -1,0 +1,3 @@
+# chart-testing lints and installs the chart once per file in ci/ (and not with the plain
+# defaults once ci/ exists), so this file stands for "the defaults".
+{}

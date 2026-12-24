@@ -1,0 +1,9 @@
+apiVersion: v2
+name: lab-catalog
+description: A small nginx catalog page with a values schema, unit tests and a test pod, for the chart-validation lab
+type: application
+version: 0.1.0
+appVersion: "1.27-alpine"
+kubeVersion: ">=1.29.0-0"
+maintainers:
+  - name: devops-journey

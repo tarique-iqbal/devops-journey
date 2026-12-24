@@ -1,0 +1,5 @@
+# A second set of values for chart-testing: what a prod install would look like.
+environment: prod
+replicaCount: 3
+title: Lab catalog (prod)
+minAvailable: 2
