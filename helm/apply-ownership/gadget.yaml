@@ -1,0 +1,8 @@
+# A Gadget created with kubectl, not by any release.
+apiVersion: lab.example.com/v1
+kind: Gadget
+metadata:
+  name: lab-gadget
+  namespace: lab-helm-apply
+spec:
+  priority: high

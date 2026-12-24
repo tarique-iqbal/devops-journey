@@ -1,0 +1,3 @@
+# Printed as an extra column; changing it on upgrade changes the CRD, which a CRD in crds/
+# could never do.
+priorityColumn: false

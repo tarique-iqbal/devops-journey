@@ -1,0 +1,9 @@
+# Created with kubectl before any release exists: it has none of Helm's ownership markers, so
+# 'helm install lab-adopt' refuses to touch it until --take-ownership.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: lab-adopt-settings
+  namespace: lab-helm-apply
+data:
+  color: made-by-kubectl

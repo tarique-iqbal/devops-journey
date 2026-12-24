@@ -1,0 +1,10 @@
+replicas: 2
+color: blue
+
+# A ConfigMap with a fixed name (not prefixed with the release), so two releases can compete
+# for it. keep adds helm.sh/resource-policy: keep, so a release that stops rendering it leaves
+# it in place for another release to take over.
+shared:
+  enabled: false
+  name: lab-shared-config
+  keep: false

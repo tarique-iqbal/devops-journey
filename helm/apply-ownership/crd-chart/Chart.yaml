@@ -1,0 +1,5 @@
+apiVersion: v2
+name: lab-widgets
+description: A CRD shipped in crds/ and one Widget, for the apply-ownership lab
+type: application
+version: 0.1.0

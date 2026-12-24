@@ -1,0 +1,6 @@
+apiVersion: v2
+name: lab-owned
+description: A ConfigMap, a Deployment and an optional shared ConfigMap, for the apply-ownership lab
+type: application
+version: 0.1.0
+appVersion: "3.10"

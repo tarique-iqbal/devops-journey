@@ -1,0 +1,2 @@
+# The lab's own Helm home, the edited CRD chart copy and the kubeconfig for the Helm 3 container
+.helm/

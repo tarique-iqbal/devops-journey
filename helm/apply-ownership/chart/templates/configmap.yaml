@@ -1,0 +1,7 @@
+{{- /* No Helm labels or annotations here: Helm adds managed-by and meta.helm.sh/* itself. */}}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-settings
+data:
+  color: {{ .Values.color | quote }}

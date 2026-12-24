@@ -1,0 +1,9 @@
+# Applied with kubectl apply --server-side --field-manager=lab-team: only the fields listed
+# here (one label) become lab-team's. Helm doesn't manage that label, so there's no conflict.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lab-ssa-app
+  namespace: lab-helm-apply
+  labels:
+    lab.example.com/team: payments

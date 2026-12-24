@@ -1,0 +1,7 @@
+{{- /* A normal template: installed, upgraded and deleted with the release. */}}
+apiVersion: lab.example.com/v1
+kind: Widget
+metadata:
+  name: {{ .Release.Name }}
+spec:
+  size: {{ .Values.size | quote }}

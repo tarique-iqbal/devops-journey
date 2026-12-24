@@ -1,0 +1,32 @@
+# In crds/: Helm installs it before the templates if it doesn't exist yet, and then never
+# touches it again: no upgrade, no deletion on uninstall, no templating ({{ }} isn't rendered).
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: widgets.lab.example.com
+  labels:
+    lab: helm-apply-ownership
+spec:
+  group: lab.example.com
+  scope: Namespaced
+  names:
+    plural: widgets
+    singular: widget
+    kind: Widget
+  versions:
+    - name: v1
+      served: true
+      storage: true
+      schema:
+        openAPIV3Schema:
+          type: object
+          properties:
+            spec:
+              type: object
+              properties:
+                size:
+                  type: string
+      additionalPrinterColumns:
+        - name: Size
+          type: string
+          jsonPath: .spec.size
