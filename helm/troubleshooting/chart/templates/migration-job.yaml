@@ -1,0 +1,29 @@
+{{- if .Values.migration.enabled }}
+# A pre-upgrade hook: runs before every upgrade and must succeed for the upgrade to go on.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ .Release.Name }}-migrate
+  labels:
+    app.kubernetes.io/name: lab-app-migration
+    app.kubernetes.io/instance: {{ .Release.Name }}
+  annotations:
+    helm.sh/hook: pre-upgrade
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+spec:
+  backoffLimit: 0
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: lab-app-migration
+        app.kubernetes.io/instance: {{ .Release.Name }}
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: migrate
+          image: "{{ .Values.migration.image.repository }}:{{ .Values.migration.image.tag }}"
+          command: ["sh", "-c", "echo migrating the database; sleep 2; echo done"]
+          resources:
+            limits:
+              memory: 16Mi
+{{- end }}

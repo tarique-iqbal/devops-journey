@@ -1,0 +1,13 @@
+replicaCount: 1
+greeting: "hello from lab-app"      # served as the page, through the env var GREETING
+image:
+  repository: busybox
+  tag: ""                           # empty: the chart's appVersion
+database:
+  host: lab-db
+  port: 5432
+migration:
+  enabled: false                    # a pre-upgrade hook Job that "migrates the database"
+  image:
+    repository: busybox
+    tag: "1.37"

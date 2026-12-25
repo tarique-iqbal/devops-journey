@@ -1,0 +1,6 @@
+apiVersion: v2
+name: lab-app
+description: A small web app for the troubleshooting cases; each case breaks a copy of it
+type: application
+version: 0.1.0
+appVersion: "1.37"

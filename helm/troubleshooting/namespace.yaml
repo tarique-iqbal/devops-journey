@@ -1,0 +1,14 @@
+# The lab's namespaces: the cases run in lab-helm-trouble; case 9 also uses lab-helm-trouble-other.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: lab-helm-trouble
+  labels:
+    lab: helm-troubleshooting
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: lab-helm-trouble-other
+  labels:
+    lab: helm-troubleshooting
