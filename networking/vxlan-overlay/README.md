@@ -2,6 +2,8 @@
 
 Connect containers on two hosts with a VXLAN tunnel. The two "hosts" are network namespaces on this machine, joined by an ordinary underlay network. The containers share a subnet that exists only inside the tunnel. It is lab 9 of the [networking labs](../README.md) and builds on the bridge and VLAN labs.
 
+New to this topic? Read the [lesson](LESSON.md) first: why an overlay asks the least of the network between hosts, the VXLAN device's options, the bridge and VXLAN forwarding tables and flooding, where the 50 bytes of MTU go and why oversized packets vanish silently, how clusters with more than two hosts fill the tables, and overlays versus routing in Kubernetes.
+
 ## What you learn
 
 - What an overlay network is, and why a container subnet can span hosts that only share an IP network
