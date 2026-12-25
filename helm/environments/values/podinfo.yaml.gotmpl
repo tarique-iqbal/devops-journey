@@ -1,0 +1,8 @@
+# Chart values for both podinfo releases, filled in from the environment's state values.
+# podinfo names its objects <release>-podinfo unless the release name contains podinfo;
+# fullnameOverride names them after the release (lab-backend, lab-frontend).
+fullnameOverride: {{ .Release.Name }}
+replicaCount: {{ .Values.replicas }}
+logLevel: {{ .Values.logLevel }}
+ui:
+  color: {{ .Values.color | quote }}

@@ -1,0 +1,3 @@
+# Which environment this is, and its feature flags.
+environment: unknown
+features: {}

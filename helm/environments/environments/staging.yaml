@@ -1,0 +1,3 @@
+# staging: two replicas of each app, like production would have.
+replicas: 2
+color: "#2f855a"

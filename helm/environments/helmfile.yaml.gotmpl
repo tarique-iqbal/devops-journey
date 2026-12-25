@@ -1,0 +1,70 @@
+# The whole environment, declared: three releases per environment, their charts (pinned), their
+# values and their order. 'helmfile -e dev apply' makes the cluster match this file for dev.
+# The .gotmpl extension turns on Go templating (.Environment.Name, .Values; braces are
+# executed even inside a YAML comment, so none appear in comments).
+
+# Environments: each loads its values files in order, later files winning (common, then the
+# environment's own). They are 'state values': they feed this file's templates, not the charts.
+environments:
+  dev:
+    values:
+      - environments/common.yaml
+      - environments/dev.yaml
+  staging:
+    values:
+      - environments/common.yaml
+      - environments/staging.yaml
+---
+# Defaults for every release. kubeContext pins the cluster even if the kubeconfig had others.
+helmDefaults:
+  kubeContext: kind-lab-k8s
+  wait: true
+  timeout: 180
+  historyMax: 5
+  createNamespace: false   # the namespaces (with their lab label) come from namespaces.yaml
+
+# OCI charts are referenced through a repository entry with oci: true.
+repositories:
+  - name: podinfo
+    url: ghcr.io/stefanprodan/charts
+    oci: true
+
+releases:
+  # Settings every app in the environment reads: a local chart.
+  - name: lab-settings
+    namespace: lab-helm-env-{{ .Environment.Name }}
+    chart: ./charts/lab-settings
+    labels:
+      tier: config
+    values:
+      - values/settings.yaml.gotmpl
+
+  # The backend: podinfo, which the frontend calls.
+  - name: lab-backend
+    namespace: lab-helm-env-{{ .Environment.Name }}
+    chart: podinfo/podinfo
+    version: {{ .Values.podinfoVersion }}
+    labels:
+      tier: backend
+    needs:
+      - lab-helm-env-{{ .Environment.Name }}/lab-settings
+    values:
+      - values/podinfo.yaml.gotmpl
+      - ui:
+          message: "backend ({{ .Environment.Name }})"
+
+  # The frontend: podinfo again, pointed at the backend, deployed only after it.
+  - name: lab-frontend
+    namespace: lab-helm-env-{{ .Environment.Name }}
+    chart: podinfo/podinfo
+    version: {{ .Values.podinfoVersion }}
+    labels:
+      tier: frontend
+    needs:
+      - lab-helm-env-{{ .Environment.Name }}/lab-backend
+    values:
+      - values/podinfo.yaml.gotmpl
+      - ui:
+          message: "frontend ({{ .Environment.Name }})"
+        backends:
+          - http://lab-backend:9898/echo

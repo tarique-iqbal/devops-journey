@@ -1,0 +1,5 @@
+apiVersion: v2
+name: lab-settings
+description: Settings shared by the apps of one environment, as a ConfigMap
+type: application
+version: 0.1.0

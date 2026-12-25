@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}
+  labels:
+    app.kubernetes.io/name: lab-settings
+    app.kubernetes.io/instance: {{ .Release.Name }}
+data:
+  environment: {{ .Values.environment | quote }}
+  {{- range $name, $on := .Values.features }}
+  feature.{{ $name }}: {{ $on | quote }}
+  {{- end }}

@@ -1,0 +1,5 @@
+# dev: verbose logs, the new checkout switched on. Everything else comes from common.yaml.
+logLevel: debug
+color: "#b7791f"
+features:
+  newCheckout: true

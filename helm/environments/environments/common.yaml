@@ -1,0 +1,7 @@
+# State values shared by every environment; the environment's own file overrides them.
+podinfoVersion: 7.0.0     # pinned: the same chart version everywhere
+replicas: 1
+color: "#1f4e8c"
+logLevel: info
+features:
+  newCheckout: false

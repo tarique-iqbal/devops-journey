@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: lab-helm-env-dev
+  labels:
+    lab: helm-environments
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: lab-helm-env-staging
+  labels:
+    lab: helm-environments

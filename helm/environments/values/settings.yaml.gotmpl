@@ -1,0 +1,4 @@
+# Chart values for lab-settings.
+environment: {{ .Environment.Name }}
+features:
+  {{- toYaml .Values.features | nindent 2 }}
