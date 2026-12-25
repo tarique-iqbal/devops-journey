@@ -8,11 +8,13 @@ A hands-on path through DevOps, from the Linux fundamentals up to cloud infrastr
 |------|----------------|---------------|
 | [`networking/`](networking/) | Linux networking primitives behind containers and Kubernetes, from `ip` basics to a bridge CNI in bash, VLANs and VXLAN | Your local Linux host |
 | [`kubernetes/`](kubernetes/) | Kubernetes from a first pod to routing, storage, scheduling, autoscaling, security, troubleshooting and operators, in 23 labs | A local kind cluster (Kubernetes in Docker) |
+| [`helm/`](helm/) | Helm 4 from installing a published chart to writing, testing, publishing, securing and debugging your own, in 16 labs | The same kind cluster as the Kubernetes labs |
 
 ## Safety
 
-Everything runs locally: no cloud account, no credentials, no cost. Read a lab's README before
-running it.
+The Areas table says where each area's labs run. Labs that run locally need no cloud account
+and cost nothing; a lab that creates billed cloud resources says so in its README, with what it
+costs and how cleanup removes them. Read a lab's README before running it.
 
 - **Every lab:** `run.sh` prints each command before it runs and pauses before each step (`-y`
   skips the pauses). Everything it creates is named `lab-...` or labeled `lab=<topic>`, and
@@ -26,6 +28,10 @@ running it.
   that add cluster-wide objects or change the shared nodes (lab 21 drains a worker, three
   troubleshooting cases break the cluster on purpose) are listed in
   [`kubernetes/README.md`](kubernetes/README.md#safety).
+- **Helm:** every helm command passes `--kube-context kind-lab-k8s`, and each lab keeps Helm's
+  repositories, registry logins and plugins in its own `.helm/`, so your own Helm setup is never
+  touched. Each lab works in its own `lab-helm-<topic>` namespace; the few that add CRDs or run
+  local containers are listed in [`helm/README.md`](helm/README.md#safety).
 
 ## Roadmap Ahead
 
@@ -35,7 +41,6 @@ running it.
 - [ ] **Docker:** packages an app and its dependencies into an image that runs the same everywhere.
 - [ ] **AWS:** a public cloud that rents servers, networks and managed services on demand.
 - [ ] **Terraform:** describes infrastructure as code, to create, change and destroy it repeatably.
-- [ ] **Helm:** packages Kubernetes manifests into versioned, configurable, upgradable charts.
 - [ ] **CI/CD:** automatically builds, tests and deploys every code change.
 - [ ] **GitOps:** keeps Git as the source of truth for the cluster, and syncs the cluster to it.
 - [ ] **Observability:** collects metrics, logs and traces to show what a system does and why.
