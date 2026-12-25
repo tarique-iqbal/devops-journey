@@ -2,6 +2,8 @@
 
 The milestone of the networking labs: `cni.sh`, a shell script with `add` and `del` commands that does what a bridge CNI plugin does. It creates a bridge, attaches namespaces to it with veth pairs, hands out IP addresses, and gives the namespaces internet access through NAT. It is lab 7 of the [networking labs](../README.md) and uses everything from labs 1 to 6.
 
+New to this topic? Read the [lesson](LESSON.md) first: what the runtime does and what the plugin does, the CNI contract compared with `cni.sh`, each `add` command traced back to labs 2 to 6, shared versus per-attachment state, IPAM and leaked addresses, why DEL must tolerate missing pieces, and how real plugins such as kindnet differ.
+
 ## What you learn
 
 - That a CNI plugin is automation of the commands you ran by hand: bridge, veth pair, address, route, NAT
