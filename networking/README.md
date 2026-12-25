@@ -72,6 +72,8 @@ Layers 2 and 3 answer "how does a packet get to its next hop?" The edge answers 
 
 ## Using a lab
 
+Before the first lab, read [`FOUNDATIONS.md`](FOUNDATIONS.md): the six ideas every lab builds on (layers and addresses, namespaces, switching, routing, netfilter, encapsulation), one packet followed end to end, and how each piece maps to Docker and Kubernetes. Labs 6, 7 and 9 also have a `LESSON.md` with the concepts behind them; read it before running the lab.
+
 Each lab directory has a `run.sh` and a `README.md`. From inside a lab directory:
 
 ```bash
