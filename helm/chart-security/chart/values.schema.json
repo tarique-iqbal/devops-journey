@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["image", "auth", "podSecurityContext", "containerSecurityContext", "resources"],
+  "properties": {
+    "image": {
+      "type": "object",
+      "required": ["repository"],
+      "properties": {
+        "repository": { "type": "string", "minLength": 1 },
+        "tag": { "type": "string", "not": { "const": "latest" } }
+      }
+    },
+    "auth": {
+      "type": "object",
+      "properties": {
+        "password": { "type": "string" },
+        "existingSecret": { "type": "string" }
+      }
+    },
+    "podSecurityContext": {
+      "type": "object",
+      "required": ["runAsNonRoot", "seccompProfile"],
+      "properties": {
+        "runAsNonRoot": { "const": true },
+        "seccompProfile": {
+          "type": "object",
+          "properties": { "type": { "enum": ["RuntimeDefault", "Localhost"] } }
+        }
+      }
+    },
+    "containerSecurityContext": {
+      "type": "object",
+      "required": ["allowPrivilegeEscalation", "capabilities"],
+      "properties": {
+        "allowPrivilegeEscalation": { "const": false },
+        "privileged": { "const": false },
+        "capabilities": {
+          "type": "object",
+          "required": ["drop"],
+          "properties": { "drop": { "type": "array", "contains": { "const": "ALL" } } }
+        }
+      }
+    },
+    "resources": {
+      "type": "object",
+      "required": ["limits"],
+      "properties": {
+        "limits": { "type": "object", "required": ["memory"] }
+      }
+    }
+  }
+}

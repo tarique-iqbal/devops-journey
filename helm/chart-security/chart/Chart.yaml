@@ -1,0 +1,6 @@
+apiVersion: v2
+name: lab-secure
+description: A small web server with secure defaults, and a password it can take two ways
+type: application
+version: 0.1.0
+appVersion: "1.27-alpine"

@@ -1,0 +1,10 @@
+# The lab's namespace. Pod Security 'restricted' is enforced: the API server refuses pods that
+# run as root, may escalate privileges, keep capabilities or lack a seccomp profile.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: lab-helm-security
+  labels:
+    lab: helm-chart-security
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/warn: restricted

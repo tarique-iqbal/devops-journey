@@ -1,0 +1,27 @@
+# The web server: nginx built to run as a non-root user (uid 101, port 8080).
+image:
+  repository: nginxinc/nginx-unprivileged
+  tag: ""                       # empty: the chart's appVersion; never "latest" (the schema refuses it)
+
+# The password the app gets as APP_PASSWORD. Either:
+auth:
+  password: ""                  # rendered into the Secret <release>-auth, and so stored in the release
+  existingSecret: ""            # or the name of a Secret made outside Helm (key: password); wins
+
+# Secure defaults. The schema refuses values that weaken the first two settings of each block.
+podSecurityContext:
+  runAsNonRoot: true
+  seccompProfile:
+    type: RuntimeDefault
+  runAsUser: 101
+containerSecurityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop: ["ALL"]
+resources:
+  requests:
+    cpu: 10m
+    memory: 16Mi
+  limits:
+    memory: 64Mi
