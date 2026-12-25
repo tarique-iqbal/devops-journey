@@ -2,6 +2,8 @@
 
 Give two namespaces on a bridge access to the internet through the host: a default route to the bridge, host forwarding, `FORWARD` accept rules, a `MASQUERADE` rule and DNS. It is lab 6 of the [networking labs](../README.md). The last lab wraps all of this into a script that does a CNI plugin's job.
 
+New to this topic? Read the [lesson](LESSON.md) first: why each of the four changes is needed and what the ping's failure looks like without it, how MASQUERADE and conntrack translate both directions from one rule, Docker's `FORWARD` policy, and why DNS is a separate step.
+
 ## What you learn
 
 - Why a private address like `10.200.0.11` can't reach the internet on its own, and what NAT changes
