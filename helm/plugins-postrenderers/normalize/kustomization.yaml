@@ -1,0 +1,6 @@
+# No changes: running a render through kustomize with this overlay only reformats it (sorted
+# keys, kustomize's indentation), so it can be compared line by line with a patched render.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - helm-output.yaml

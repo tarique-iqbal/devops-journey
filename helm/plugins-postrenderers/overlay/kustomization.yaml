@@ -1,0 +1,17 @@
+# The changes the post-renderer makes to podinfo's rendered manifests, without forking the
+# chart. helm-output.yaml is what Helm rendered; lab-kustomize puts it next to this file.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - helm-output.yaml
+# 1. A label on every object (not on selectors, which can't change on an existing Deployment).
+labels:
+  - pairs:
+      lab.example.com/team: web
+    includeSelectors: false
+    includeTemplates: true
+patches:
+  # 2. A toleration and 3. a sidecar container, on the Deployment only.
+  - path: deployment-patch.yaml
+    target:
+      kind: Deployment

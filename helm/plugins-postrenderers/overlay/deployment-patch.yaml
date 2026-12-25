@@ -1,0 +1,25 @@
+# A strategic merge patch for podinfo's Deployment: containers and tolerations are merged into
+# the chart's lists by name/key, not replaced. The name is a placeholder; the target in
+# kustomization.yaml selects the Deployment.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: any
+spec:
+  template:
+    spec:
+      tolerations:
+        - key: lab.example.com/dedicated
+          operator: Equal
+          value: web
+          effect: NoSchedule
+      containers:
+        - name: lab-log-shipper
+          image: busybox:1.37
+          command: ["sh", "-c", "while true; do echo shipping logs; sleep 30; done"]
+          resources:
+            requests:
+              cpu: 5m
+              memory: 8Mi
+            limits:
+              memory: 16Mi

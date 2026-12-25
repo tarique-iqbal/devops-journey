@@ -1,0 +1,10 @@
+# A post-renderer plugin: Helm pipes the rendered manifests through render.sh before applying
+# them. Use it with --post-renderer lab-kustomize --post-renderer-args <overlay directory>.
+apiVersion: v1
+type: postrenderer/v1
+name: lab-kustomize
+version: 0.1.0
+runtime: subprocess
+runtimeConfig:
+  platformCommand:
+    - command: ${HELM_PLUGIN_DIR}/render.sh

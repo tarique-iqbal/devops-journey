@@ -1,0 +1,16 @@
+# A CLI plugin: 'helm lab-images <release>' lists the images a release runs.
+apiVersion: v1
+type: cli/v1
+name: lab-images
+version: 0.1.0
+runtime: subprocess
+config:
+  usage: "lab-images RELEASE"
+  shortHelp: "List the container images of a release"
+  longHelp: |
+    Reads the release's manifest with 'helm get manifest' (in the namespace and kube context
+    Helm was given) and prints every image it runs, with the object that runs it.
+  ignoreFlags: false
+runtimeConfig:
+  platformCommand:
+    - command: ${HELM_PLUGIN_DIR}/images.sh
