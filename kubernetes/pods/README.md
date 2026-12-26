@@ -2,6 +2,8 @@
 
 Create, inspect, debug and delete pods, the smallest unit Kubernetes runs. You'll follow one pod from a manifest to a running container, read its status, logs and events, watch restart policies at work, and build pods with two containers, with an init container and with lifecycle hooks. It is lab 2 of the Kubernetes labs and uses the cluster from [`cluster-setup`](../cluster-setup/).
 
+New to this topic? Read the [lesson](LESSON.md) first: what a pod is in Linux terms, its life from Pending to Running, restart policies and exit codes, init containers and sidecars, and the shutdown sequence.
+
 ## What you learn
 
 - What a pod is and why Kubernetes runs pods rather than bare containers
