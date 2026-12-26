@@ -2,6 +2,8 @@
 
 Tag objects with labels and annotations, select them by label, and split the cluster into namespaces. You'll label a handful of pods, pick them out with every kind of selector, change labels on running pods, put same-named pods in two namespaces, and give a kubectl context its own default namespace. It is lab 3 of the Kubernetes labs and uses the cluster from [`cluster-setup`](../cluster-setup/).
 
+New to this topic? Read the [lesson](LESSON.md) first: how selectors match, labels versus annotations, and what namespaces divide and what they don't.
+
 ## What you learn
 
 - What labels are, and why Kubernetes objects find each other by label rather than by name
