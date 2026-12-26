@@ -2,6 +2,8 @@
 
 Create the local Kubernetes cluster that every Kubernetes lab uses, then look inside it: the nodes, the control-plane components, the API, and a first pod. The cluster is built with kind (Kubernetes in Docker), so it runs on your machine at no cost and can be deleted and recreated in minutes. It is lab 1 of the Kubernetes labs.
 
+New to this topic? Read the [lesson](LESSON.md) first: how kind and kubeadm bootstrap a cluster, how static pods start the control plane, and how kubeconfig makes kubectl and the API server trust each other.
+
 ## What you learn
 
 - What kind is, and how it runs a multi-node cluster as Docker containers
