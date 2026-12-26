@@ -2,6 +2,8 @@
 
 Keep a set of identical pods running with a ReplicaSet, and see how Kubernetes tracks which object owns which. You'll delete a pod and watch it come back, scale up and down, release a pod and adopt another by changing labels, delete the ReplicaSet with and without its pods, and hold a deletion with a finalizer. It is lab 4 of the Kubernetes labs and uses the cluster from [`cluster-setup`](../cluster-setup/).
 
+New to this topic? Read the [lesson](LESSON.md) first: the reconcile loop in action, how ownership and selection interact (adoption, release), garbage collection and finalizers.
+
 ## What you learn
 
 - What a ReplicaSet is: a replica count, a label selector and a pod template
