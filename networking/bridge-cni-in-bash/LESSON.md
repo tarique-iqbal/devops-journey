@@ -2,6 +2,8 @@
 
 Read this before running the lab. It assumes the [networking foundations](../FOUNDATIONS.md), especially section 2 ([namespaces and interfaces](../FOUNDATIONS.md#2-a-network-stack-and-namespaces-that-copy-it)) and the [packet walk](../FOUNDATIONS.md#one-packet-end-to-end), and the [NAT lesson](../iptables-nat-masquerade/LESSON.md), whose rules `cni.sh` adds in code. The [README](README.md)'s Key concepts are the short reference for later.
 
+**In short:** a CNI plugin is the program a container runtime calls to give a new container its network, and to take it away again. `cni.sh` does it with the commands from labs 2 to 6: a shared bridge, forwarding and NAT set up once, then for each container a veth pair, an address from a simple allocation file, a route and DNS. `del` removes only what its `add` created, and must succeed even when parts are already gone, because cleanup often happens after something broke.
+
 ## 1. The problem
 
 Labs 2 to 6 connected two namespaces to the internet with about twenty commands, typed in the right order. A container platform does this for every container it starts, hundreds of times a day, and undoes it for every container it stops. It has to:
@@ -11,7 +13,7 @@ Labs 2 to 6 connected two namespaces to the internet with about twenty commands,
 - survive being asked twice, being interrupted halfway, or two containers starting at the same moment;
 - leave nothing behind when a container goes away.
 
-Doing this inside the runtime would tie every runtime to one kind of network. **CNI** (Container Network Interface) splits the job: the runtime creates the namespace and calls a **plugin** to network it. `cni.sh` is such a plugin, in bash, doing what the lab 4 bridge and the lab 6 NAT did by hand.
+Doing this inside the runtime (the program that creates and starts containers) would tie every runtime to one kind of network. **CNI** (Container Network Interface) splits the job: the runtime creates the namespace and calls a **plugin** to network it. `cni.sh` is such a plugin (a separate program the runtime calls), in bash, doing what the lab 4 bridge and the lab 6 NAT did by hand.
 
 ## 2. The mental model: the runtime owns the namespace, the plugin owns the wiring
 
@@ -36,6 +38,8 @@ Doing this inside the runtime would tie every runtime to one kind of network. **
             → runtime deletes the namespace
 ```
 
+The names in the diagram, from the top: a **pod** is Kubernetes' unit of one or more containers that share a network; the **kubelet** is the Kubernetes agent on each machine (node) that starts pods; **CRI** (Container Runtime Interface) is how the kubelet talks to the runtime; **containerd** is the runtime in `lab-k8s`; the **pause container** is a tiny container that does nothing but keep the pod's namespace alive; **IPAM** is address management (section 6); and `bridge`, `ptp`, Calico and Cilium are real plugins (section 8). Without the Kubernetes labs behind you, read it as "a program asks the runtime to start a container, and the runtime asks the plugin to network it".
+
 The split matters:
 
 | The runtime | The plugin |
@@ -45,15 +49,15 @@ The split matters:
 | Picks the interface name (`eth0`) | Creates the interface with that name |
 | Stores the result (the pod IP) | Owns the address allocation |
 
-That's also why a pod's containers share one IP: the namespace belongs to the pod (its sandbox), and every container joins it.
+That's also why a pod's containers share one IP: the namespace belongs to the pod (its sandbox: the environment the runtime builds before any of the pod's containers start), and every container joins it.
 
 ## 3. The contract
 
-A real CNI plugin is an executable in `/opt/cni/bin/`, chosen by a config file in `/etc/cni/net.d/`. The runtime runs it with:
+A real CNI plugin is an executable in `/opt/cni/bin/`, chosen by a config file in `/etc/cni/net.d/`. The runtime runs it with the inputs below: environment variables (named `CNI_...`), and the network's settings as JSON on stdin (the program's standard input); the plugin answers in JSON on stdout (its standard output). The spec, short for specification, is the document that defines all this:
 
 | Input or output | Real CNI | `cni.sh` |
 |-----------------|----------|----------|
-| Operation | `CNI_COMMAND`: `ADD`, `DEL`, `CHECK`, `VERSION` (spec 1.1 adds `GC` and `STATUS`) | First argument: `add`, `del` (plus `list`, `reset` for you) |
+| Operation | `CNI_COMMAND`: `ADD`, `DEL`, `CHECK` (is the network still as ADD left it?), `VERSION` (which spec versions do you support?); spec 1.1 adds `GC` (garbage collection: clean up leftovers) and `STATUS` (are you ready?) | First argument: `add`, `del` (plus `list`, `reset` for you) |
 | Which container | `CNI_CONTAINERID` | `<name>` |
 | Which namespace | `CNI_NETNS`: a path, such as `/var/run/netns/cni-...` or `/proc/<pid>/ns/net` | `<netns>`: a name under `/run/netns` |
 | Interface name | `CNI_IFNAME` | Always `eth0` |
@@ -122,13 +126,13 @@ IPAM (IP address management) means: never give one address to two containers, an
 
 - **Allocate:** the lowest address from `.11` to `.254` that isn't in the file. After a `del`, the freed address is the next one handed out.
 - **Release:** delete the line.
-- **Lock:** allocating means read the file, pick, append. Two `add` commands running at once could both pick `.13`. `flock` on `.cni-state/lock` makes every command wait for the previous one: the same approach as the real `host-local` IPAM plugin, which keeps one file per allocated address under `/var/lib/cni/networks/<network>/` and locks the directory.
+- **Lock:** allocating means read the file, pick, append. Two `add` commands running at once could both pick `.13`. `flock` (a command that holds a lock on a file while it runs) on `.cni-state/lock` makes every command wait for the previous one: the same approach as the real `host-local` IPAM plugin, which keeps one file per allocated address under `/var/lib/cni/networks/<network>/` and locks the directory.
 
-The failure every IPAM has: **a leaked address.** If `del` never runs (a node crashed, the runtime lost track), the address stays taken. With enough leaks the range fills up, and new pods fail with "no IP addresses available in range". The fix is cleanup of allocations whose containers no longer exist, which is what spec 1.1's `GC` is for.
+The failure every IPAM has: **a leaked address.** If `del` never runs (a node, one machine in the cluster, crashed, or the runtime lost track), the address stays taken. With enough leaks the range fills up, and new pods fail with "no IP addresses available in range". The fix is cleanup of allocations whose containers no longer exist, which is what spec 1.1's `GC` is for.
 
 ## 7. Idempotency and partial failure
 
-Runtimes retry, so a plugin must cope with being asked again:
+An operation is **idempotent** when doing it twice has the same effect as doing it once. Runtimes retry, so a plugin must cope with being asked again:
 
 | Situation | `cni.sh` | The CNI rule |
 |-----------|----------|--------------|
@@ -137,20 +141,20 @@ Runtimes retry, so a plugin must cope with being asked again:
 | `del` for something never added | "nothing recorded", succeeds | Same |
 | `add` interrupted after the veth pair, before the table line | The next `add` finds `lab-h-<name>` with no allocation and stops; `del` then removes the link (a namespace it created stays, since nothing recorded that it did) | A plugin should clean up after its own failed ADD, and runtimes typically call DEL after one too |
 
-The lenient `del` is the key rule. Teardown runs in messy situations (half-created pods, crashed nodes), and a DEL that fails on "not found" would leave pods stuck terminating forever.
+The lenient `del` is the key rule. Teardown runs in messy situations (half-created pods, crashed nodes), and a DEL that fails on "not found" would leave pods stuck terminating (being deleted) forever.
 
 ## 8. From `cni.sh` to real networks
 
 | Plugin | How pods are connected | Cross-node |
 |--------|------------------------|------------|
 | `cni.sh`, CNI `bridge` | veth pairs on one bridge per host, gateway on the bridge | Not handled: one host only |
-| kindnet in `lab-k8s` | The `ptp` plugin: a veth pair per pod and a route per pod on the node, no bridge (Kubernetes lab 9) | kindnet's daemon adds a route per node to each other node's pod range |
+| kindnet in `lab-k8s` | The `ptp` (point-to-point) plugin: a veth pair per pod and a route per pod on the node, no bridge (Kubernetes lab 9) | kindnet's daemon (a program that keeps running in the background) adds a route per node to each other node's pod range |
 | Flannel (VXLAN mode) | A bridge per node | VXLAN overlay between nodes (lab 9 here) |
-| Calico, Cilium | Routes or eBPF instead of a bridge | BGP routes, overlays or eBPF |
+| Calico, Cilium | Routes or eBPF (small programs loaded into the kernel that handle packets) instead of a bridge | BGP (the protocol routers use to tell each other their routes), overlays or eBPF |
 
-Every one still does the steps of section 4: an interface in the namespace, an address from IPAM, routes, and usually masquerading for traffic leaving the cluster. They differ in how packets get between nodes. Inside a kind node, `docker exec lab-k8s-worker ls /etc/cni/net.d /opt/cni/bin` shows the config and plugins, and `docker exec lab-k8s-worker ip netns` shows the `cni-...` namespaces containerd created.
+Every one still does the steps of section 4: an interface in the namespace, an address from IPAM, routes, and usually masquerading for traffic leaving the cluster. They differ in how packets get between nodes. Inside a kind node (kind runs each Kubernetes node as a Docker container), `docker exec lab-k8s-worker ls /etc/cni/net.d /opt/cni/bin` shows the config and plugins, and `docker exec lab-k8s-worker ip netns` shows the `cni-...` namespaces containerd created.
 
-Docker builds the same pieces (`docker0`, veth pairs, MASQUERADE) through its own network library, not CNI.
+Docker builds the same pieces (`docker0`, its bridge, plus veth pairs and MASQUERADE) through its own network library, not CNI.
 
 ## 9. What each step shows
 
@@ -174,9 +178,9 @@ Docker builds the same pieces (`docker0`, veth pairs, MASQUERADE) through its ow
 | "A CNI plugin is a daemon" | It's an executable run once per ADD or DEL. Some networks also run a daemon (kindnet, Calico) for cross-node routes and policy, but the plugin call is a short-lived process |
 | "DEL should fail if the interface is already gone" | It must succeed: teardown runs in half-broken states |
 | "Deleting the last pod removes the bridge" | The bridge, forwarding and NAT are shared and outlive every pod |
-| "The kubelet calls the plugin" | The kubelet asks the runtime through CRI; containerd or CRI-O calls the plugin |
+| "The kubelet calls the plugin" | The kubelet asks the runtime through CRI; containerd or CRI-O (another runtime) calls the plugin |
 | "Addresses free themselves when a pod dies" | Only DEL releases them; missed DELs leak addresses until the range is full |
-| "Docker uses CNI" | Docker uses its own network library; Kubernetes runtimes and Podman's older versions use CNI |
+| "Docker uses CNI" | Docker uses its own network library; Kubernetes runtimes and older versions of Podman (a Docker alternative) use CNI |
 
 ## 11. Check yourself
 

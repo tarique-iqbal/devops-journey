@@ -2,6 +2,8 @@
 
 Read this before running the lab. It assumes the [networking foundations](../FOUNDATIONS.md), especially section 4 ([routing](../FOUNDATIONS.md#4-layer-3-routing-between-segments): default routes, `ip_forward`, return routes) and section 5 ([netfilter](../FOUNDATIONS.md#5-netfilter-where-packets-are-filtered-and-rewritten): hooks, tables, conntrack), and the bridge from [lab 4](../linux-bridge/). The [README](README.md)'s Key concepts are the short reference for later.
 
+**In short:** namespaces with private addresses need four things to reach the internet: a default route to the host, forwarding on the host, a firewall that lets the forwarded packets through, and NAT, which rewrites their source to the host's own address so replies can find their way back. One MASQUERADE rule does the NAT; the kernel's connection table (conntrack) remembers each connection and translates the replies back automatically. DNS is a fifth, separate step: the namespace needs a resolver it can reach.
+
 ## 1. The problem
 
 After lab 4, two namespaces on a bridge talk to each other, and to nothing else. Getting them to the internet looks like one change, and it is four, each fixing a different reason the ping fails:
@@ -10,8 +12,8 @@ After lab 4, two namespaces on a bridge talk to each other, and to nothing else.
 |---------|---------------------------------------|
 | A default route in the namespace | Never leaves: "Network is unreachable" |
 | `ip_forward` on the host | Reaches the host, which drops it: it isn't addressed to the host |
-| An accept rule in `FORWARD` (when the policy is `DROP`) | Reaches the host, is routed, then dropped by the firewall |
-| NAT | Leaves your machine with source `10.200.0.11`; no reply ever finds its way back |
+| An accept rule in `FORWARD` (the firewall's list of rules for packets passing *through* the host), when its policy (what happens to packets no rule matches) is `DROP` | Reaches the host, is routed, then dropped by the firewall |
+| NAT (network address translation: rewriting a packet's addresses on the way through) | Leaves your machine with source `10.200.0.11`; no reply ever finds its way back |
 
 The lab adds them one at a time and pings after each, so you see the failure move further along the path. The point of the lesson is to know which of the four you're looking at when a container on some other machine "has no internet".
 
@@ -29,7 +31,7 @@ The lab adds them one at a time and pings after each, so you see the failure mov
  reply ◀──────────────  lab-br0 ◀── FORWARD: ESTABLISHED? ◀── conntrack: dst 192.168.1.50 → 10.200.0.11 ◀── reply
 ```
 
-(`192.168.1.50` stands for whatever address your real interface has.)
+(`192.168.1.50` stands for whatever address your real interface has. The real NIC, network interface card, is your Wi-Fi or Ethernet interface. POSTROUTING is the last point where netfilter, the kernel's packet filter, can act on a packet before it leaves; conntrack is the kernel's table of open connections.)
 
 Two jobs, kept apart on purpose:
 
@@ -40,9 +42,9 @@ Lab 5 was routing only: both subnets were yours, so every router knew a way back
 
 ## 3. Why private addresses need NAT
 
-`10.0.0.0/8`, `172.16.0.0/12` and `192.168.0.0/16` are private ranges (RFC 1918): anyone may use them, so they're never routed on the internet. A packet with source `10.200.0.11` might still leave your machine, but:
+`10.0.0.0/8`, `172.16.0.0/12` and `192.168.0.0/16` are private ranges (reserved by the standard RFC 1918): anyone may use them, so they're never routed on the internet. A packet with source `10.200.0.11` might still leave your machine, but:
 
-- your home router knows only its own LAN (say `192.168.1.0/24`) is behind it, so it has no idea `10.200.0.11` lives behind your host, and typically drops the packet or the reply;
+- your home router knows only its own LAN (local area network, say `192.168.1.0/24`) is behind it, so it has no idea `10.200.0.11` lives behind your host, and typically drops the packet or the reply;
 - even if it went out, `8.8.8.8` would answer `10.200.0.11`, an address that means nothing on the internet.
 
 NAT fixes this by making the packet look as if your host sent it. The home router then does the same trick again for its LAN, so a namespace's ping is translated twice on the way out: that's normal.
@@ -54,7 +56,7 @@ The lab's NAT rule:
 ```
 iptables -t nat -A POSTROUTING -s 10.200.0.0/24 ! -o lab-br0 -j MASQUERADE
               │          │             │                │            │
-          nat table  last hook,   from the lab     not staying on   rewrite the source to the
+          nat table  last hook   from the lab     not staying on   rewrite the source to the
                      after the    subnet           the bridge       outgoing interface's address
                      routing decision
 ```
@@ -63,7 +65,7 @@ Three facts explain everything it does:
 
 1. **It runs in POSTROUTING**, after the routing decision, because only then is the outgoing interface (and therefore its address) known.
 2. **The `nat` table sees only the first packet of each connection.** When a new connection's first packet matches, conntrack records the translation. Every later packet in either direction is translated from that record, without looking at the rules again. That's why the rule's counter grows by one per connection, not one per packet.
-3. **Replies are translated back automatically.** conntrack recognises a reply by its addresses and ports (for ping, the ICMP id) and rewrites its destination back to `10.200.0.11` before routing, so the host routes it to the bridge. You never write a rule for the return direction.
+3. **Replies are translated back automatically.** conntrack recognises a reply by its addresses and ports (for ping, the ICMP id: a number `ping` puts in every request, which the reply repeats) and rewrites its destination back to `10.200.0.11` before routing, so the host routes it to the bridge. You never write a rule for the return direction.
 
 A conntrack entry shows both directions; the difference between them is the translation:
 
@@ -72,34 +74,34 @@ icmp  1 29 src=10.200.0.11 dst=8.8.8.8 type=8 code=0 id=4242   src=8.8.8.8 dst=1
            └──── original direction (as the namespace sent it) ┘   └── reply direction (as it comes back) ──────────┘
 ```
 
-If two namespaces use the same source port (or ICMP id) to the same destination, MASQUERADE also changes the port of the second, so the replies can still be told apart. This is why the full name is NAPT (port translation): many private addresses share one public one.
+If two namespaces use the same source port (or ICMP id) to the same destination, MASQUERADE also changes the port of the second, so the replies can still be told apart. This is why the full name is NAPT (network address and port translation): many private addresses share one public one.
 
-**MASQUERADE or SNAT?** `-j SNAT --to-source 192.168.1.50` does the same with a fixed address. MASQUERADE looks up the interface's address for every new connection and forgets the connections when the interface goes down, which suits a laptop moving between networks. On a server with a fixed address, SNAT is slightly cheaper.
+**MASQUERADE or SNAT?** SNAT (source NAT) is the general form of rewriting the source address: `-j SNAT --to-source 192.168.1.50` does the same as MASQUERADE with a fixed address. MASQUERADE looks up the interface's address for every new connection and forgets the connections when the interface goes down, which suits a laptop moving between networks. On a server with a fixed address, SNAT is slightly cheaper.
 
-**Why `-s 10.200.0.0/24` and `! -o lab-br0`:** the rule translates only lab traffic, and only traffic leaving the subnet. Traffic between the namespaces, or between the host and the namespaces, keeps its real addresses. No uplink name is needed, so the rule works whether you're on Wi-Fi or a cable.
+**Why `-s 10.200.0.0/24` and `! -o lab-br0`:** the rule translates only lab traffic, and only traffic leaving the subnet. Traffic between the namespaces, or between the host and the namespaces, keeps its real addresses. No uplink name (the interface that leads to the internet) is needed, so the rule works whether you're on Wi-Fi or a cable.
 
 ## 5. The FORWARD chain, and Docker's `DROP`
 
-`ip_forward=1` means "forwarding is allowed". The `FORWARD` chain of the `filter` table decides "is *this* forwarded packet allowed". When no rule matches, the chain's policy applies.
+`ip_forward=1` means "forwarding is allowed". The `FORWARD` chain of the `filter` table (iptables groups rules into tables by purpose, and into chains by where in the kernel they run) decides "is *this* forwarded packet allowed". When no rule matches, the chain's policy applies.
 
-Docker sets the `FORWARD` policy to `DROP` (so containers aren't reachable from your LAN by accident) and adds its own chains, which accept only Docker's traffic. On a host with Docker, forwarding is on and still nothing from `lab-br0` gets through. The lab inserts two rules at the top:
+Docker sets the `FORWARD` policy to `DROP` (so containers aren't reachable from your LAN by accident) and adds its own chains (named lists of rules that `FORWARD` jumps to), which accept only Docker's traffic. On a host with Docker, forwarding is on and still nothing from `lab-br0` gets through. The lab inserts two rules at the top:
 
 ```
 -I FORWARD -o lab-br0 -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT   ← replies to the namespaces
 -I FORWARD -i lab-br0 -j ACCEPT                                              ← anything from the namespaces
 ```
 
-They're deliberately asymmetric. Anything the namespaces start is allowed out; toward the namespaces, only traffic belonging to a connection they started (`ESTABLISHED`) or tied to one (`RELATED`, such as an ICMP error about it) comes in. A new connection from outside to `10.200.0.11` matches neither and falls to the policy. That's the same stateful idea as a home router, and as a security group in AWS.
+They're deliberately asymmetric. Anything the namespaces start is allowed out; toward the namespaces, only traffic belonging to a connection they started (`ESTABLISHED`) or tied to one (`RELATED`, such as an ICMP error about it) comes in. A new connection from outside to `10.200.0.11` matches neither and falls to the policy. That's the same stateful idea as a home router, and as a security group, AWS's firewall around each instance.
 
 On a host without Docker the policy is usually `ACCEPT`, so Step 7 changes nothing visible: the ping already failed for the NAT reason, and still does.
 
-Docker does exactly what this lab does, for its own bridge. Its `nat` table holds `-A POSTROUTING -s 172.17.0.0/16 ! -o docker0 -j MASQUERADE`: the same rule with other names. The lab's rules and Docker's must use the same iptables backend; Step 1 prints `iptables --version`, which says `nf_tables` or `legacy`.
+Docker does exactly what this lab does, for its own bridge. Its `nat` table holds `-A POSTROUTING -s 172.17.0.0/16 ! -o docker0 -j MASQUERADE`: the same rule with other names. The lab's rules and Docker's must use the same iptables backend (the kernel interface the `iptables` command writes to: the newer `nf_tables` or the older `legacy` one); Step 1 prints `iptables --version`, which says which.
 
 ## 6. DNS is a separate problem
 
 Once `ping 8.8.8.8` works, `ping example.com` may still fail with "Temporary failure in name resolution". Routing and NAT carry packets; they don't resolve names.
 
-A namespace has its own network but shares the host's files, including `/etc/resolv.conf`. On many distributions that file says `nameserver 127.0.0.53` (systemd-resolved). Inside the namespace, `127.0.0.53` is the namespace's *own* loopback, where nothing listens. `ip netns exec` helps: it bind-mounts `/etc/netns/<name>/resolv.conf` over `/etc/resolv.conf` for the command it runs, so the lab writes a file there pointing at a public resolver (`8.8.8.8`). Docker solves the same problem by writing a `resolv.conf` into each container; Kubernetes points pods at CoreDNS.
+A namespace has its own network but shares the host's files, including `/etc/resolv.conf`. On many distributions that file says `nameserver 127.0.0.53`: systemd-resolved, a local DNS cache, listening on the host's loopback (the interface a machine uses to talk to itself). Inside the namespace, `127.0.0.53` is the namespace's *own* loopback, where nothing listens. `ip netns exec` helps: it bind-mounts `/etc/netns/<name>/resolv.conf` over `/etc/resolv.conf` (shows that file in place of the real one, for that command only), so the lab writes a file there pointing at a public resolver (a DNS server that answers anyone, here `8.8.8.8`). Docker solves the same problem by writing a `resolv.conf` into each container; Kubernetes points pods at CoreDNS, the cluster's own DNS server.
 
 ## 7. What each step shows
 
@@ -117,7 +119,7 @@ A namespace has its own network but shares the host's files, including `/etc/res
 | 10 | Counters and `conntrack -L` | The NAT rule counts connections, not packets; the entry's two directions show the translation (section 4) |
 | 11 | Cleanup | Exactly three rules deleted with `-D`, `ip_forward` restored from `.ip_forward.orig` |
 
-To see *where* a packet dies in Steps 6 and 7, run `sudo tcpdump -n -i <your NIC> icmp` in another terminal while the lab pings. Nothing at all: dropped in the host (no forwarding, or `FORWARD`). Requests with source `10.200.0.11` and no replies: the NAT is missing. Requests with your NIC's address and replies: working.
+To see *where* a packet dies in Steps 6 and 7, run `sudo tcpdump -n -i <your NIC> icmp` (tcpdump prints every packet an interface sends or receives; `icmp` limits it to pings) in another terminal while the lab pings. Nothing at all: dropped in the host (no forwarding, or `FORWARD`). Requests with source `10.200.0.11` and no replies: the NAT is missing. Requests with your NIC's address and replies: working.
 
 ## 8. Common misconceptions
 
@@ -129,7 +131,7 @@ To see *where* a packet dies in Steps 6 and 7, run `sudo tcpdump -n -i <your NIC
 | "The `RELATED,ESTABLISHED` rule is optional" | With a `DROP` policy, it's what lets replies back in. Without it, requests leave and replies are dropped at the host |
 | "Pinging the gateway proves forwarding works" | The gateway is the host's own address: that traffic never forwards |
 | "If ping by IP works, the internet works" | DNS is separate: the namespace needs a resolver it can reach |
-| "MASQUERADE makes the namespaces reachable from outside" | It's for outgoing connections only. Reaching them from outside needs DNAT (port forwarding), as `docker run -p` adds |
+| "MASQUERADE makes the namespaces reachable from outside" | It's for outgoing connections only. Reaching them from outside needs DNAT (destination NAT, also called port forwarding), as `docker run -p` adds |
 
 ## 9. Check yourself
 
